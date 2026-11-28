@@ -9,9 +9,10 @@ reference producer and one chunk retrieval. The existing five-gate operational w
 NVMe. Live producer setup guidance, integrated client-cache-negative coverage and qualification of
 other stacks/layouts remain follow-up work. Existing CLI defaults are unchanged.
 
-The separate staging 0.5.0 paired checkpoint has exercised G1+G2 in one controlled tiny
-pilot. It does not change the G1-only 0.4.0 contract or establish an NFS five-gate result.
-See [paired timing](#staging-g2-b-checkpoint-explicit-paired-first-output-evidence).
+The separate 0.5.0 paired checkpoint, also on main and unreleased, has exercised G1+G2
+in one controlled tiny pilot. It does not change the G1-only 0.4.0 contract or establish an NFS
+five-gate result.
+See [paired timing](#paired-nfs-checkpoint-explicit-first-output-evidence).
 
 ## Why a separate scope is needed
 
@@ -32,7 +33,7 @@ Mount-scoped intervals are not request-ID hardware traces.
 | `kvprobe.nfs_client` | Cross-check the experimental tiny reference-client receipt format, baseline/output/KV originals and path/counter bindings | A narrow receipt reader, not a general vLLM or LMCache adapter |
 | `kvprobe.nfs_client_process` | Preserve pre-teardown checkpoints and parent-observed process outcomes | Trusted POSIX child commands only; not a sandbox or an authenticity attestation |
 | `kvprobe.first_output_timing` | Observe and validate serial application first-output receipts | Raw observations only; not a tier verdict or HTTP/SSD latency |
-| `kvprobe.nfs_timing` | Replay a predeclared paired campaign into explicit 0.5.0 G1+G2 evidence | Staging tiny-reference scope; every planned attempt and each request's G1 proof are required |
+| `kvprobe.nfs_timing` | Replay a predeclared paired campaign into explicit 0.5.0 G1+G2 evidence | Controlled tiny-reference scope; every planned attempt and each request's G1 proof are required |
 | `kvprobe.nfs_ingest` | Normalize the explicit trusted reference format into NFS Gate 1-only evidence | Default ingest remains legacy; no live access or output overwrite |
 | `kvprobe.nfs_qualification` | Recompute source-build identity, recognize raw-layout AST shapes, compare physical originals and bound namespace facts | Unknown source/layout stays unqualified; hashes are not execution authentication |
 | `kvprobe.nfs_policy` | Classify typed NFS request observations | No stack-exit condition; missing, contradicted and invalid facts remain distinct |
@@ -165,7 +166,7 @@ throughout this G1-only path. The normalized NFS policy has no stack-exit/shutdo
 raw stack-health diagnostics remain separately available. Source helpers, unknown layouts,
 concurrency, multiple chunks and other serving stacks need their own qualification.
 
-## Staging G2-B checkpoint: explicit paired first-output evidence
+## Paired NFS checkpoint: explicit first-output evidence
 
 Start with the [paired NFS quickstart](NFS-PAIRED-QUICKSTART.md) for runnable synthetic
 reports, expected exit codes and a retained-campaign ingest recipe.
@@ -173,8 +174,9 @@ reports, expected exit codes and a retained-campaign ingest recipe.
 The separate `nfs-paired` adapter and evidence 0.5.0 add a serial tiny-reference comparison
 contract. A controlled three-pair tiny-reference pilot exercised the revised producer
 and established G1+G2 for those requests. Broader workload and independent acceptance
-remain unverified. Existing `nfs-reference` ingest and evidence 0.4.0 remain G1-only. Old G2-A pilot
-captures cannot be promoted by adding a timing number or declaring G1 PASS.
+remain unverified. Existing `nfs-reference` ingest and evidence 0.4.0 remain G1-only. Captures
+without a declared plan and common warmup cannot be promoted by adding a timing number or
+declaring G1 PASS.
 
 A campaign contains `plan.json` plus `pairs/<pair-id>/baseline` and `candidate` originals.
 The plan fixes all attempts before execution. Both arms retain the same common warmup policy,

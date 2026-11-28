@@ -136,10 +136,10 @@ normalize it with `kvprobe ingest`.
 
 The picture above draws three tiers. The established five-gate operational workflow uses local
 NVMe. A controlled, serialized NFS/RDMA reference request has also passed Gate 1; this limited path
-is available on main and is unreleased. The separate staging `nfs-paired` path (evidence
-0.5.0) has exercised G1+G2 in one controlled three-pair tiny-reference pilot. G3-5 remain
-unmeasured there, so overall stays PARTIAL with performance claims suppressed. REMOTE splits
-by how the storage is attached.
+is available on main and is unreleased. The separate `nfs-paired` path (evidence 0.5.0),
+also on main and unreleased, has exercised G1+G2 in one controlled three-pair tiny-reference
+pilot. G3-5 remain unmeasured there, so overall stays PARTIAL with performance claims
+suppressed. REMOTE splits by how the storage is attached.
 
 Try [paired NFS synthetic reports and retained-campaign ingest](docs/NFS-PAIRED-QUICKSTART.md)
 without changing the established local-NVMe workflow.

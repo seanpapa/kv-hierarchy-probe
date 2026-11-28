@@ -261,7 +261,7 @@ def build_nfs_timing_document(
 
     Returns:
         Explicit 0.5.0 evidence with all planned attempts, including missing ones.
-        Existing G2-A captures lack the plan/warmups and cannot be promoted.
+        Captures without the declared plan and common warmups cannot be promoted.
 
     Raises:
         NfsTimingError: Contradictory or malformed originals.

@@ -9,7 +9,7 @@ its commit history. Data-contract versions are listed in [docs/VERSIONING.md](do
 The NFS/RDMA reference path is implemented on main and unreleased. A controlled, serialized
 reference request passed Gate 1. See the [adapter, policy and remaining work](docs/NFS-RDMA-EXPERIMENTAL.md).
 Generalized verified support is not declared. NFS evidence 0.4.0 supplies G1-only
-assessments; the separate staging 0.5.0 path adds narrowly qualified G1+G2 comparisons.
+assessments; the separate 0.5.0 paired path adds narrowly qualified G1+G2 comparisons.
 
 ### Changed
 
@@ -17,15 +17,15 @@ assessments; the separate staging 0.5.0 path adds narrowly qualified G1+G2 compa
   block-device evidence. This is an incompatible input boundary, targeting the next minor release.
   Schema-valid local examples keep their results. General NFS serving-stack support is not declared.
 
-### Staging paired NFS comparison (limited controlled pilot)
+### Paired NFS comparison (limited controlled pilot)
 
 - Explicit `nfs-paired` ingest and evidence 0.5.0 bind a declared serial schedule,
   common warmup and first-output receipts to each pair's existing NFS G1 originals.
   Every attempt is retained; valid slower/equal/faster comparisons all pass G2.
 - G1+G2 leaves G3-5 unmeasured, overall PARTIAL and performance claims suppressed.
   Existing local paths and NFS evidence 0.4.0 remain unchanged. Revised-producer
-  acceptance is limited to one controlled three-pair tiny pilot; the earlier capability
-  pilot is not promoted.
+  acceptance is limited to one controlled three-pair tiny pilot. Captures without a
+  declared plan and common warmup cannot be promoted to G2 evidence.
 
 ### Fixed
 

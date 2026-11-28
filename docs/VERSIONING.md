@@ -125,7 +125,7 @@ changelog summarizes the implemented behavior rather than replaying unpublished 
 `schemas/evidence-v0.2.0.schema.json` supplies shared definitions referenced by the accepted evidence
 schemas; its presence does not make standalone `0.2.0` evidence a supported report input.
 
-### Explicit paired NFS checkpoint (staging)
+### Explicit paired NFS checkpoint
 
 Evidence 0.5.0 wraps a declared timing plan and independently assessed 0.4.0 G1 documents.
 `ingest --adapter nfs-paired` selects it; no default or legacy configuration version changes.

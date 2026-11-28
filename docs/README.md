@@ -12,7 +12,7 @@ This directory contains the method, reproducibility notes, and release controls 
 | [`GATE1-NVME-TRACE.md`](GATE1-NVME-TRACE.md) | Optional experimental NVMe observation, trace contracts, quality checks and interpretation limits. | `python -m kvprobe gate1 plan`, `capture`, `analyze` |
 | [`GATE1-SERVING-REVIEW.md`](GATE1-SERVING-REVIEW.md) | Experimental scoped serving review for a serial native cuFile GDS run; operator evidence and automatic checks must agree. | `python -m kvprobe gate1 verify` |
 | [`NFS-PAIRED-QUICKSTART.md`](NFS-PAIRED-QUICKSTART.md) | Start with CPU-only synthetic G1+G2 decisions, then ingest an already retained tiny-reference campaign. | `report`, `ingest --adapter nfs-paired` |
-| [`NFS-RDMA-EXPERIMENTAL.md`](NFS-RDMA-EXPERIMENTAL.md) | NFS/RDMA 0.4.0 G1 reference on main and separate staging 0.5.0 paired G1+G2 checkpoint; both unreleased, with narrow controlled-producer scope. | `ingest --adapter nfs-reference` / `nfs-paired`, `report`, raw Python APIs |
+| [`NFS-RDMA-EXPERIMENTAL.md`](NFS-RDMA-EXPERIMENTAL.md) | NFS/RDMA 0.4.0 G1 reference and separate 0.5.0 paired G1+G2 checkpoint, both on main and unreleased, with narrow controlled-producer scope. | `ingest --adapter nfs-reference` / `nfs-paired`, `report`, raw Python APIs |
 | [`VERSIONING.md`](VERSIONING.md) | Versioning rules and the one registry of package and data-contract versions. | `python -m unittest tests.test_versioning` |
 | [`RELEASING.md`](RELEASING.md) | How a release is versioned, checked, tagged and published; what happens after a defective release. | — |
 | [`ROADMAP.md`](ROADMAP.md) | What is not verified yet, known limitations in the verified path, and planned work, with the condition that closes each item. | scope boundary and next steps |

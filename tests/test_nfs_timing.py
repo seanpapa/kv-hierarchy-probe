@@ -297,7 +297,7 @@ class NfsTimingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             assess_evidence(self.document())
 
-    def test_old_pilot_cannot_be_promoted_with_declaration(self) -> None:
+    def test_capture_without_plan_cannot_be_promoted_with_declaration(self) -> None:
         client = self.root / "pairs/pair-1/candidate/client"
         (client / "g2-plan.json").unlink()
         seal(client)
