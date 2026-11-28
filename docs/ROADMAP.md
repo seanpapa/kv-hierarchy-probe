@@ -6,6 +6,9 @@
 **Verified today:** the established five-gate operational workflow uses local NVMe. A controlled,
 serialized NFS/RDMA reference request has also passed Gate 1; its adapter is available on main,
 unreleased, and assesses Gate 1 only. See [Scope — what is verified today](../README.md#scope--what-is-verified-today).
+A separate 0.5.0 paired checkpoint, also on main and unreleased, has exercised G1+G2 in one
+controlled three-pair tiny pilot. It leaves G3-5 unmeasured and the overall result PARTIAL. It is
+not a release or general NFS serving-stack qualification.
 The sections below separate known limits from follow-up work. Planned work does not extend that scope.
 
 A valid measurement that shows a tier is not worth it is a useful result. Reports from other hardware
@@ -17,7 +20,10 @@ names and internal paths.
 **NFS/RDMA follow-up: producer guidance and live negative coverage.** The reference-originals
 adapter and Gate 1 assessment are implemented on main (unreleased; see [completed work](#recently-completed-on-main)).
 The remaining work is repeatable live producer setup guidance and integrated client-cache-negative
-coverage. See [reference APIs and remaining work](NFS-RDMA-EXPERIMENTAL.md).
+coverage. The paired G1+G2 path includes [synthetic reports and retained-campaign ingest
+guidance](NFS-PAIRED-QUICKSTART.md). Broader repetition is a separate scope decision. Its positive
+tiny pilot does not close the live client-cache-negative or live producer-setup follow-up.
+See [reference APIs and remaining work](NFS-RDMA-EXPERIMENTAL.md).
 
 - **Closes when:** the producer setup and collection procedure are documented, and a controlled live
   client-cache retrieval records zero remote payload and is distinguished from NFS service by the
@@ -58,6 +64,7 @@ in a release yet. Details are in the [CHANGELOG](../CHANGELOG.md).
 | Gate 1 walkthrough | [GATE1](GATE1.md) goes from three synthetic verdicts through preparation, collection, `ingest` and `report`, and explains why a Gate 1/2-only run is `PARTIAL` | #30 | `0.2.1` |
 | Licence metadata | The package declares `Apache-2.0` as an SPDX expression, which clears setuptools' deprecation warning; the shipped LICENSE and NOTICE are unchanged | #31 | `0.2.1` |
 | NFS/RDMA Gate 1 reference path | An explicit `ingest --adapter nfs-reference` normalizes qualified retained originals. A controlled, serialized reference request passed Gate 1. The report assesses G1 only: a G1 PASS keeps the overall result `PARTIAL`; adverse measurements retain their FAIL, UNPROVEN or INVALID verdicts. Legacy NFS scope mixing is refused. Producer guidance and live negative coverage remain [follow-up work](#next) ([reference path](NFS-RDMA-EXPERIMENTAL.md)) | #33 | `unreleased` |
+| Paired NFS Gate 2 checkpoint | An explicit `ingest --adapter nfs-paired` (evidence 0.5.0) binds a declared serial schedule, common warmup and first-output receipts to each pair's qualified Gate 1 evidence. A valid comparison passes Gate 2 whether retrieval is faster, equal or slower, and every planned attempt stays in the report. Gates 3–5 remain unmeasured, so the overall result stays `PARTIAL` with performance claims suppressed ([paired quickstart](NFS-PAIRED-QUICKSTART.md)) | #35 | `unreleased` |
 
 The Gate 4 write counter is host-wide; an observed write does not place the entry on the target
 device. A Gate 3 `fallback` remains unsplit, as a documented limit
