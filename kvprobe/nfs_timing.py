@@ -569,7 +569,8 @@ def assess_nfs_timing(
     rows = payload["pairs"]
     if (
         not isinstance(rows, list)
-        or [x.get("pair_id") for x in rows if isinstance(x, dict)] != plan["pair_ids"]
+        or any(not isinstance(row, dict) for row in rows)
+        or [row.get("pair_id") for row in rows] != plan["pair_ids"]
     ):
         raise NfsTimingError(
             "planned attempts missing, duplicated, reordered or unplanned"

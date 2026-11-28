@@ -461,6 +461,32 @@ class NfsTimingTests(unittest.TestCase):
                 self.assertIn("evidence error:", result.stderr)
                 self.assertNotIn("Traceback", result.stderr)
 
+    def test_non_object_pairs_have_controlled_api_and_cli_errors(self) -> None:
+        original = self.document()
+        for label, item in (
+            ("null", None),
+            ("number", 7),
+            ("list", []),
+            ("string", "not-a-pair"),
+            ("boolean", True),
+        ):
+            for position in (0, 1):
+                with self.subTest(item=label, position=position):
+                    value = json.loads(json.dumps(original))
+                    value["pairs"].insert(position, item)
+                    with self.assertRaises(EvidenceError):
+                        assess_evidence(value)
+                    path = self.root / f"mixed-{label}-{position}.json"
+                    path.write_text(json.dumps(value))
+                    result = subprocess.run(
+                        [sys.executable, "-m", "kvprobe", "report", str(path)],
+                        capture_output=True,
+                        text=True,
+                    )
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn("evidence error:", result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
+
     def test_gate1_checkpoint_schedule_is_not_the_warmup_campaign(self) -> None:
         for warmup, upper in ((1, 0), (0, 8192)):
             with self.subTest(warmup=warmup, upper=upper):
