@@ -8,7 +8,9 @@ failure usually shows. See [efficiency readings](#efficiency-readings).
 
 The default local contract is `schema_version: "0.3.2"`; `0.3.0` and `0.3.1` documents remain supported
 without changing their verdicts. The separate [NFS-service contract](#nfs-service-reference-contract)
-is `0.4.0`, available on main and unreleased, and assesses Gate 1 only. These formats are intentionally
+is `0.4.0`, available on main and unreleased, and assesses Gate 1 only. A separate staging
+`0.5.0` paired NFS checkpoint is described below; one controlled three-pair tiny pilot
+has been exercised, with broader qualification still pending. These formats are intentionally
 smaller than raw serving-stack
 output. An adapter should keep raw evidence in access-controlled storage, then derive a sanitized
 normalized document without deleting failed requests. Raw bundles are not kept in this repository.
@@ -46,7 +48,9 @@ future implementation must test both. See [Measurement profiles and version dire
 |---|---|---|
 | `0.3.0` | Supported | Configuration fingerprints and bindings for every measured section. `runtime.device_id` is required; `gpu_index` is optional. |
 | `0.3.1` | Supported | Adds optional `envelope.request_cacheable_tokens`, the per-request cacheable input size shared by the measured concurrency sweep. Inconsistent recorded input sizes are refused. The report refuses the field in a document that declares `0.3.0`. |
-| `0.3.2` | **Current**; written by `kvprobe ingest` | Adds an optional pair to both Gate 4 count blocks, `fallback_store_write_observed` and `fallback_store_write_not_observed`, which split `fallback` by whether the entry's store write was observed earlier in the sweep. Both or neither; they add up to `fallback`. The report refuses the pair in a document that declares an earlier version. |
+| `0.3.2` | **Default local contract**; written by legacy `kvprobe ingest` | Adds an optional pair to both Gate 4 count blocks, `fallback_store_write_observed` and `fallback_store_write_not_observed`, which split `fallback` by whether the entry's store write was observed earlier in the sweep. Both or neither; they add up to `fallback`. The report refuses the pair in a document that declares an earlier version. |
+| `0.4.0` | Explicit NFS G1 reference, unreleased | `ingest --adapter nfs-reference`; G2-5 remain unsupported. |
+| `0.5.0` | Separate staging paired NFS checkpoint, unreleased | `ingest --adapter nfs-paired`; G1+G2 exercised in one controlled tiny pilot; G3-5 remain unsupported. |
 
 Unsupported versions are refused with a message naming `kvprobe ingest`; no configuration or provenance
 is guessed to upgrade an old document. Normalize retained measurement outputs using the appropriate
@@ -438,3 +442,20 @@ unreleased, and does not supply NFS measurements for Gates 2–5.
 Qualified retained originals can establish Gate 1 for their captured request. A new positive run
 is needed for missing evidence or changed collection/measurement conditions, not simply to connect
 an offline CLI. Broader live workflow qualification remains separate from that request's verdict.
+
+## Paired NFS timing contract (0.5.0, staging)
+
+For the two synthetic decisions and the offline workflow, start with
+[paired NFS quickstart](NFS-PAIRED-QUICKSTART.md).
+
+This explicit envelope contains a predeclared serial plan and one independently evaluated
+0.4.0 G1 document per complete NFS/recompute pair. It adds common warmup, first-output
+receipts and source/input/physical-device/clock bindings; it does not upgrade old pilot data.
+Missing attempts remain represented, and the report requires all planned attempts.
+
+A valid matched comparison passes G2 whether retrieval is faster, equal or slower. G1 must
+pass for every paired NFS request. G3-5 remain unmeasured, overall PARTIAL, numeric claims
+suppressed and report exit 1. A one-context finding does not establish a crossover curve.
+See [the explicit adapter and measurement boundary](NFS-RDMA-EXPERIMENTAL.md#staging-g2-b-checkpoint-explicit-paired-first-output-evidence)
+and [the schema](../schemas/evidence-v0.5.0.schema.json). The existing 0.3.x and 0.4.0
+contracts and their default selection remain unchanged.

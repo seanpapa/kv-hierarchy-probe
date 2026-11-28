@@ -28,8 +28,8 @@ and **V2** name a claim scope, not a number in any file; see [PROFILES.md](PROFI
 | Field | Written | Also read | What it versions | Defined in |
 |---|---|---|---|---|
 | `version` | `0.3.0.dev0` | — | The package | `pyproject.toml` |
-| `schema_version` | `0.3.2`, `0.4.0` | `0.3.0`, `0.3.1`, `0.3.2`, `0.4.0` | Report judges legacy local evidence and the experimental NFS Gate 1-only contract | `kvprobe/ingest.py`, `kvprobe/report.py`, `kvprobe/scope_contract.py`, [EVIDENCE.md](EVIDENCE.md#versioned-contracts) |
-| `assessment_version` | `0.8.0` | — | The JSON that `report` emits | `kvprobe/report.py` (`ASSESSMENT_VERSION`) |
+| `schema_version` | `0.3.2`, `0.4.0`, `0.5.0` | `0.3.0`, `0.3.1`, `0.3.2`, `0.4.0`, `0.5.0` | Legacy local evidence, NFS G1-only 0.4.0, or explicit paired NFS G1+G2 0.5.0 (one controlled tiny pilot) | `kvprobe/ingest.py`, `kvprobe/report.py`, `kvprobe/scope_contract.py`, `kvprobe/nfs_timing.py`, [EVIDENCE.md](EVIDENCE.md#versioned-contracts) |
+| `assessment_version` | `0.8.0` (existing paths), `0.9.0` (paired NFS) | — | The JSON that `report` emits | `kvprobe/report.py` (`ASSESSMENT_VERSION`) |
 | `normalized_by.version` | `0.4.3`, `0.1.0-experimental` | — | Legacy context adapter / experimental NFS reference adapter | `kvprobe/ingest.py` (`ADAPTER_VERSION`), `kvprobe/nfs_ingest.py` (`NFS_ADAPTER_VERSION`) |
 | `manifest_version` | `0.2.1` | — | The `doctor` capability manifest | `kvprobe/doctor.py` |
 | `tier_check_version` | `0.2.0` | — | The `tier-check` result: read-only host conditions for a local PCIe NVMe run; each check records `required_for_ready`, and a required `SKIP` blocks readiness. Not Gate 1 evidence | `kvprobe/tier_check.py`, `schemas/tier-check-v0.2.0.schema.json` |
@@ -41,6 +41,8 @@ and **V2** name a claim scope, not a number in any file; see [PROFILES.md](PROFI
 | `nfs_path_binding_version` | `0.1.0-experimental` | `0.1.0-experimental` | Read-only process/path-to-counter-filesystem metadata; matched is not serving verification or exclusive/export-subtree proof | `kvprobe/nfs_path_binding.py` |
 | `nfs_serving_capture_version` | `0.1.0-experimental` | `0.1.0-experimental` | Raw serving-callback candidate capture and replay; client/baseline provenance and competing I/O remain unqualified, no serving verdict | `kvprobe/nfs_serving.py` |
 | `nfs_capture_version` | `0.1.0-experimental` | `0.1.0-experimental` | Raw NFS snapshot, operation and file-I/O bundle manifests; observation only, not normalized serving evidence | `kvprobe/nfs_bundle.py` |
+| `nfs_timing_plan_version` | `0.1.0-experimental` | `0.1.0-experimental` | Predeclared bounded serial pair IDs, clock domain and common warmup policy; not execution proof | `kvprobe/nfs_timing.py` |
+| `first_output_timing_version` | `0.1.0-experimental` | `0.1.0-experimental` | Raw serial application-first-output timing prototype; neither serving verification nor Gate 2 assessment | `kvprobe/first_output_timing.py` |
 | `diagnostic_version` | — | `0.1.0-experimental` | Legacy NFS file-I/O diagnostic input; missing snapshot provenance stays unavailable | `kvprobe/nfs_bundle.py` |
 | `trace_plan_version` | `0.1.0` | — | The `gate1 plan` output | `kvprobe/nvme_plan.py` |
 | `collector_version` | `0.3.0-experimental` | — | The `gate1 capture` collector | `kvprobe/nvme_capture.py` |
@@ -122,3 +124,12 @@ changelog summarizes the implemented behavior rather than replaying unpublished 
 
 `schemas/evidence-v0.2.0.schema.json` supplies shared definitions referenced by the accepted evidence
 schemas; its presence does not make standalone `0.2.0` evidence a supported report input.
+
+### Explicit paired NFS checkpoint (staging)
+
+Evidence 0.5.0 wraps a declared timing plan and independently assessed 0.4.0 G1 documents.
+`ingest --adapter nfs-paired` selects it; no default or legacy configuration version changes.
+The new assessment version 0.9.0 applies only to this envelope. Existing paths keep 0.8.0.
+Warmup/timing originals and every planned attempt are required for G2 PASS. G3-5 remain
+unmeasured and performance claims suppressed even when G1+G2 pass. One controlled three-pair
+tiny pilot has been exercised; broader qualification remains pending.

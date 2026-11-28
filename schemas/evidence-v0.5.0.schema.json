@@ -1,0 +1,435 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kv-hierarchy-probe:evidence:0.5.0",
+  "title": "Serial NFS G1+G2 retained paired reference evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "plan",
+    "plan_sha256",
+    "pairs"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.5.0"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "plan": {
+      "$ref": "#/$defs/plan"
+    },
+    "plan_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "pairs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pair_id",
+              "status",
+              "baseline",
+              "nfs",
+              "gate1_evidence"
+            ],
+            "properties": {
+              "pair_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "const": "complete"
+              },
+              "baseline": {
+                "$ref": "#/$defs/arm"
+              },
+              "nfs": {
+                "$ref": "#/$defs/arm"
+              },
+              "gate1_evidence": {
+                "$ref": "urn:kv-hierarchy-probe:evidence:0.4.0"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pair_id",
+              "status",
+              "reason"
+            ],
+            "properties": {
+              "pair_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "const": "incomplete"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nfs_timing_plan_version",
+        "created_ns",
+        "clock",
+        "clock_domain",
+        "pair_ids",
+        "order",
+        "context_tokens",
+        "warmup",
+        "timing_scope"
+      ],
+      "properties": {
+        "nfs_timing_plan_version": {
+          "const": "0.1.0-experimental"
+        },
+        "created_ns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "clock": {
+          "const": "CLOCK_MONOTONIC"
+        },
+        "clock_domain": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "boot_id",
+            "time_namespace"
+          ],
+          "properties": {
+            "boot_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f-]{36}$"
+            },
+            "time_namespace": {
+              "type": "string",
+              "pattern": "^time:\\[[0-9]+\\]$"
+            }
+          }
+        },
+        "pair_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+          }
+        },
+        "order": {
+          "const": [
+            "baseline",
+            "nfs"
+          ]
+        },
+        "context_tokens": {
+          "const": 33
+        },
+        "warmup": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "count",
+            "prompt_token_ids"
+          ],
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            },
+            "prompt_token_ids": {
+              "type": "array",
+              "minItems": 31,
+              "maxItems": 31,
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "timing_scope": {
+          "const": "application_observed_first_output"
+        }
+      }
+    },
+    "timing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "first_output_timing_version",
+        "metric",
+        "clock",
+        "request_id",
+        "internal_request_id",
+        "input_sha256",
+        "producer_sha256",
+        "output_kind",
+        "max_tokens",
+        "submitted_ns",
+        "completed_ns",
+        "events",
+        "status",
+        "error",
+        "abort_error",
+        "serving_verification",
+        "gate2"
+      ],
+      "properties": {
+        "first_output_timing_version": {
+          "const": "0.1.0-experimental"
+        },
+        "metric": {
+          "const": "application_observed_first_output"
+        },
+        "clock": {
+          "const": "CLOCK_MONOTONIC"
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "internal_request_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "input_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "producer_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "output_kind": {
+          "const": "CUMULATIVE"
+        },
+        "max_tokens": {
+          "const": 2
+        },
+        "submitted_ns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "completed_ns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "events": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "observed_ns",
+              "request_id",
+              "token_ids",
+              "finished"
+            ],
+            "properties": {
+              "observed_ns": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "request_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "token_ids": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "finished": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "status": {
+          "const": "observed"
+        },
+        "error": {
+          "type": "null"
+        },
+        "abort_error": {
+          "type": "null"
+        },
+        "serving_verification": {
+          "const": "not_assessed"
+        },
+        "gate2": {
+          "const": "not_assessed"
+        }
+      }
+    },
+    "arm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile",
+        "clock_domain",
+        "helper_sha256",
+        "timing",
+        "warmups",
+        "request",
+        "original_sha256",
+        "stack_health",
+        "process_binding",
+        "prime"
+      ],
+      "properties": {
+        "profile": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "model_files",
+            "requested_engine",
+            "runtime",
+            "sampling",
+            "stack",
+            "device",
+            "source_sha256",
+            "copy_source_sha256"
+          ],
+          "properties": {
+            "model_files": {
+              "type": "object"
+            },
+            "requested_engine": {
+              "type": "object"
+            },
+            "runtime": {
+              "type": "object"
+            },
+            "sampling": {
+              "type": "object"
+            },
+            "stack": {
+              "type": "object"
+            },
+            "device": {
+              "type": "object"
+            },
+            "source_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "copy_source_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "clock_domain": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "boot_id",
+            "time_namespace"
+          ],
+          "properties": {
+            "boot_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f-]{36}$"
+            },
+            "time_namespace": {
+              "type": "string",
+              "pattern": "^time:\\[[0-9]+\\]$"
+            }
+          }
+        },
+        "helper_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "timing": {
+          "$ref": "#/$defs/timing"
+        },
+        "warmups": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/timing"
+          }
+        },
+        "request": {
+          "type": "object"
+        },
+        "original_sha256": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "stack_health": {
+          "type": "object"
+        },
+        "process_binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pid",
+            "before",
+            "after",
+            "runtime"
+          ],
+          "properties": {
+            "pid": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "before": {
+              "type": "object"
+            },
+            "after": {
+              "type": "object"
+            },
+            "runtime": {
+              "type": "object"
+            }
+          }
+        },
+        "prime": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

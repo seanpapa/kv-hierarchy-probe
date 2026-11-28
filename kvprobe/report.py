@@ -683,7 +683,7 @@ def gate1_next_steps(
     gate1 = assessment["gates"][0]
     if gate1["status"] not in {"FAIL", "UNPROVEN"}:
         return ()
-    if payload.get("schema_version") == "0.4.0":
+    if payload.get("schema_version") in {"0.4.0", "0.5.0"}:
         return (Gate1NextStep(
             title="NFS service evidence", kind="Observed or unavailable",
             finding=gate1["reason"],
@@ -1916,8 +1916,16 @@ def assess_evidence(payload: Any) -> dict[str, Any]:
         return _assess_v0_3(payload)
     if schema_version == "0.4.0":
         return _assess_v0_4(payload)
+    if schema_version == "0.5.0":
+        # Local: preserve the independent 0.4.0 evaluator unchanged.
+        from .nfs_timing import assess_nfs_timing
+
+        try:
+            return assess_nfs_timing(payload, _assess_v0_4)
+        except (ValueError, KeyError, TypeError, IndexError) as exc:
+            raise EvidenceError(str(exc)) from exc
     raise EvidenceError(
-        "schema_version must be '0.3.0', '0.3.1', '0.3.2' or '0.4.0'; "
+        "schema_version must be '0.3.0', '0.3.1', '0.3.2', '0.4.0' or '0.5.0'; "
         "normalize runs with 'kvprobe ingest'"
     )
 
