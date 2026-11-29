@@ -6,9 +6,15 @@
 **Verified today:** the established five-gate operational workflow uses local NVMe. A controlled,
 serialized NFS/RDMA reference request has also passed Gate 1; its adapter is available on main,
 unreleased, and assesses Gate 1 only. See [Scope — what is verified today](../README.md#scope--what-is-verified-today).
-A separate 0.5.0 paired checkpoint, also on main and unreleased, has exercised G1+G2 in one
-controlled three-pair tiny pilot. It leaves G3-5 unmeasured and the overall result PARTIAL. It is
-not a release or general NFS serving-stack qualification.
+The separate 0.5.0 paired contract is implemented on main and unreleased.
+
+**Author-reported hardware result; not verifiable from this checkout.** The author
+reports one controlled three-pair tiny-reference campaign on their hardware with
+G1+G2 PASS, overall PARTIAL and performance claims suppressed. Its originals are
+retained in access-controlled storage outside this repository. The bundled
+`examples/nfs-paired/valid-slower.json` is synthetic and contains one pair; it is
+not evidence of the reported campaign. G3–5 remain unmeasured.
+
 The sections below separate known limits from follow-up work. Planned work does not extend that scope.
 
 A valid measurement that shows a tier is not worth it is a useful result. Reports from other hardware
@@ -22,8 +28,8 @@ adapter and Gate 1 assessment are implemented on main (unreleased; see [complete
 as is the paired G1+G2 checkpoint (evidence 0.5.0).
 The remaining work is repeatable live producer setup guidance and integrated client-cache-negative
 coverage. The paired G1+G2 path includes [synthetic reports and retained-campaign ingest
-guidance](NFS-PAIRED-QUICKSTART.md). Broader repetition is a separate scope decision. Its positive
-tiny pilot does not close the live client-cache-negative or live producer-setup follow-up.
+guidance](NFS-PAIRED-QUICKSTART.md). Broader repetition is a separate scope decision. The author-reported pilot does not close the live client-cache-negative or live
+producer-setup follow-up.
 See [reference APIs and remaining work](NFS-RDMA-EXPERIMENTAL.md).
 
 - **Closes when:** the producer setup and collection procedure are documented, and a controlled live
@@ -145,9 +151,9 @@ validation requires additional correlation and path evidence
   overhead; logical KV bytes, encoded payload and wire bytes can differ and need their own expected values.
 - **Available on main, unreleased:** the NFS/RDMA [reference adapter](NFS-RDMA-EXPERIMENTAL.md)
   provides mount-scoped ingest and G1-only assessment, including a qualified controlled reference
-  request. The separate paired checkpoint (evidence 0.5.0) adds G1+G2 assessment for a controlled
-  three-pair tiny pilot; Gates 3-5 remain unmeasured there. Broader NFS stacks/layouts, object
-  storage and network KV stores need their own qualification.
+  request. The separate paired contract (evidence 0.5.0) adds G1+G2 assessment of qualified
+  paired evidence; Gates 3–5 remain unsupported. Broader NFS stacks/layouts, object storage
+  and network KV stores need their own qualification.
 - **Closes for each additional path when:** its adapter normalizes scoped evidence, synthetic cases
   cover complete/missing/partial transfers, and a controlled run establishes the attachment's limits.
   The NFS producer-guidance and live-negative follow-up is listed under [Next](#next).
