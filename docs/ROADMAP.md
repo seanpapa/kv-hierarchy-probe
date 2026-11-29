@@ -1,6 +1,6 @@
 # Roadmap and known limitations
 
-> Reviewed: 2026-11-28. This page states what the probe does not verify yet and what is planned.
+> Reviewed: 2026-11-29. This page states what the probe does not verify yet and what is planned.
 > It is not a schedule. Items move or close through pull requests that update this page.
 
 **Verified today:** the established five-gate operational workflow uses local NVMe. A controlled,
@@ -24,7 +24,8 @@ names and internal paths.
 ## Next
 
 **NFS/RDMA follow-up: producer guidance and live negative coverage.** The reference-originals
-adapter and Gate 1 assessment are implemented on main (unreleased; see [completed work](#recently-completed-on-main)).
+adapter and Gate 1 assessment are implemented on main (unreleased; see [completed work](#recently-completed-on-main)),
+as is the paired G1+G2 checkpoint (evidence 0.5.0).
 The remaining work is repeatable live producer setup guidance and integrated client-cache-negative
 coverage. The paired G1+G2 path includes [synthetic reports and retained-campaign ingest
 guidance](NFS-PAIRED-QUICKSTART.md). Broader repetition is a separate scope decision. The author-reported pilot does not close the live client-cache-negative or live
@@ -150,7 +151,9 @@ validation requires additional correlation and path evidence
   overhead; logical KV bytes, encoded payload and wire bytes can differ and need their own expected values.
 - **Available on main, unreleased:** the NFS/RDMA [reference adapter](NFS-RDMA-EXPERIMENTAL.md)
   provides mount-scoped ingest and G1-only assessment, including a qualified controlled reference
-  request. Broader NFS stacks/layouts, object storage and network KV stores need their own qualification.
+  request. The separate paired contract (evidence 0.5.0) adds G1+G2 assessment of qualified
+  paired evidence; Gates 3–5 remain unsupported. Broader NFS stacks/layouts, object storage
+  and network KV stores need their own qualification.
 - **Closes for each additional path when:** its adapter normalizes scoped evidence, synthetic cases
   cover complete/missing/partial transfers, and a controlled run establishes the attachment's limits.
   The NFS producer-guidance and live-negative follow-up is listed under [Next](#next).
