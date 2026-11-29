@@ -135,27 +135,28 @@ normalize it with `kvprobe ingest`.
 ## Scope — what is verified today
 
 The picture above draws three tiers. The established five-gate operational workflow uses local
-NVMe. A controlled, serialized NFS/RDMA reference request has also passed Gate 1; this limited path
-is available on main and is unreleased. The separate `nfs-paired` path (evidence 0.5.0) is also on main and unreleased.
+NVMe. NFS/RDMA has two implemented, unreleased evidence paths: `nfs-reference` (0.4.0) assesses
+Gate 1 only; `nfs-paired` (0.5.0) assesses matched Gate 1+2 evidence. These are assessment
+capabilities; establishing service on a particular host requires that run's qualified evidence.
 
-**Author-reported hardware result; not verifiable from this checkout.** The author
-reports one controlled three-pair tiny-reference campaign on their hardware with
-G1+G2 PASS, overall PARTIAL and performance claims suppressed. Its originals are
-retained in access-controlled storage outside this repository. The bundled
-`examples/nfs-paired/valid-slower.json` is synthetic and contains one pair; it is
-not evidence of the reported campaign. G3–5 remain unmeasured.
+**NFS hardware results cannot be independently verified from this checkout.** The maintainer reports
+one controlled three-pair tiny-reference campaign on their hardware with G1+G2 PASS, overall
+PARTIAL and performance claims suppressed. Its originals are retained in access-controlled
+storage outside this repository. The bundled `examples/nfs-paired/valid-slower.json` is synthetic
+and contains one pair; it is not evidence of the reported campaign. G3–5 remain unmeasured
+for the NFS paths.
 
 REMOTE splits by how the storage is attached.
 
 Try [paired NFS synthetic reports and retained-campaign ingest](docs/NFS-PAIRED-QUICKSTART.md)
 without changing the established local-NVMe workflow.
 
-| Tier in the picture | Role in this repository | Evidence today | Gate 1 today | Next |
+| Tier in the picture | Role in this repository | Evidence today | Gate support today | Next |
 |---|---|---|---|---|
-| **NVMe** (local) — verified paths: buffered POSIX, LMCache native GDS and NIXL static `GDS_MT`; NIXL POSIX/mode-matrix paths are implemented but are not part of this verified set | The tier under test | Per-request bytes on the tier's block device (cgroup `io.stat`, filtered to that device); host-wide `nvidia-fs` as corroboration | **Can pass** — the three named paths were verified on a single-path device with native NVMe multipath disabled (`nvme_core` `multipath=N`) | Check byte attribution under native or dm multipath |
-| **DRAM** — CPU memory (LMCache's local CPU cache) | The upper tier that Gates 3 and 4 compare against | Inferred only: zero device read with TTFT well below recompute | **Cannot pass** — no per-request byte counter for memory; the classification is a heuristic | An evidence source for memory-tier hits |
-| **REMOTE · block attachment** — e.g. an NVMe-oF namespace mounted on the GPU server | Same path as local NVMe in principle: the namespace is a local block device | Same counters as local NVMe | **Not hardware-verified.** Native GDS availability depends on the platform, filesystem and transport; the reference runbook refuses `use_compat_mode: true`. The POSIX arm does not require a native GDS path. Fabric multipath splits the device the bytes are recorded on, and that is unverified (row above). Initiator bytes prove transfer from the target, not whether the target served them from cache or media | Hardware check over RDMA and TCP, single path and multipath |
-| **REMOTE · NFS/RDMA reference** | One endpoint's lower tier; a trusted tiny BF16 TP=1 producer, one serialized chunk retrieval | Retained client/output/KV originals, source/file-layout and bounded-scope evidence, and request-aligned NFS-service payload counters | **Reference request passed Gate 1**; `ingest --adapter nfs-reference` is available on main, unreleased. Under evidence 0.4.0, a G1 PASS keeps the overall report `PARTIAL` with G2–5 unmeasured and performance claims suppressed | Live producer setup guidance and integrated client-cache-negative coverage ([reference path](docs/NFS-RDMA-EXPERIMENTAL.md)) |
+| **NVMe** (local) — verified paths: buffered POSIX, LMCache native GDS and NIXL static `GDS_MT`; NIXL POSIX/mode-matrix paths are implemented but are not part of this verified set | The tier under test | Per-request bytes on the tier's block device (cgroup `io.stat`, filtered to that device); host-wide `nvidia-fs` as corroboration | **Gate 1 can pass** — the three named paths were verified on a single-path device with native NVMe multipath disabled (`nvme_core` `multipath=N`) | Check byte attribution under native or dm multipath |
+| **DRAM** — CPU memory (LMCache's local CPU cache) | The upper tier that Gates 3 and 4 compare against | Inferred only: zero device read with TTFT well below recompute | **Gate 1 cannot pass** — no per-request byte counter for memory; the classification is a heuristic | An evidence source for memory-tier hits |
+| **REMOTE · block attachment** — e.g. an NVMe-oF namespace mounted on the GPU server | Same path as local NVMe in principle: the namespace is a local block device | Same counters as local NVMe | **Gate 1 is not hardware-verified.** Native GDS availability depends on the platform, filesystem and transport; the reference runbook refuses `use_compat_mode: true`. The POSIX arm does not require a native GDS path. Fabric multipath splits the device the bytes are recorded on, and that is unverified (row above). Initiator bytes prove transfer from the target, not whether the target served them from cache or media | Hardware check over RDMA and TCP, single path and multipath |
+| **REMOTE · NFS/RDMA reference** | One endpoint's lower tier; tiny BF16 TP=1, serialized single-chunk reference | Requires qualified retained originals and request-aligned NFS-service payload counters. Execution originals are external; bundled paired reports are synthetic | **Implemented, unreleased:** `nfs-reference` (0.4.0) assesses G1 only; `nfs-paired` (0.5.0) assesses G1+G2. Passing the supported gates still yields `PARTIAL`; performance claims remain suppressed. G3–5 remain unmeasured; the hardware-evidence limitation above applies | Live producer setup guidance and integrated client-cache-negative coverage ([reference path](docs/NFS-RDMA-EXPERIMENTAL.md)); [paired quickstart](docs/NFS-PAIRED-QUICKSTART.md) |
 | **REMOTE · other file/object attachment** — object storage, network KV stores and other NFS stacks/layouts | Planned: as one endpoint's lower tier once a qualified evidence adapter exists; shared-cache and prefill/decode use belong to the disaggregated profile ([PROFILES](docs/PROFILES.md)) | The local block-device counter cannot establish their KV payload transfer | **Not established** by the current reference adapters | An evidence adapter and controlled validation for the intended stack and path |
 
 **The gates are stack-agnostic; the reference scripts are not.** Any adapter must provide:
