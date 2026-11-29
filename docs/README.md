@@ -117,11 +117,11 @@ absent line costs a reader nothing; a stale one costs them trust in every other 
 
 ## Current status — 2026-11-29
 
-- The hardware-verified scope is the one in the
-  [README scope table](../README.md#scope--what-is-verified-today): local NVMe on three named paths.
-  What is not verified yet, known limitations in that path and planned work are listed in
-  [`ROADMAP.md`](ROADMAP.md).
-- On 2026-11-29 the NFS/RDMA reference path was exercised in one controlled three-pair
+- The hardware-verified five-gate reference uses local NVMe. The
+  [README scope table](../README.md#scope--what-is-verified-today) distinguishes the verified
+  local paths from the limited NFS/RDMA checkpoints. Known limits and planned work are
+  listed in [`ROADMAP.md`](ROADMAP.md).
+- As of 2026-11-29, the NFS/RDMA reference path has been exercised in one controlled three-pair
   tiny-reference pilot (evidence 0.5.0, G1+G2; the separate 0.4.0 reference assesses Gate 1
   only). Both adapters are on main and unreleased. G3–5 remain unmeasured there, so the
   overall result stays PARTIAL with performance claims suppressed. The pilot's raw campaign
