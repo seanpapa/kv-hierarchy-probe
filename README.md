@@ -123,6 +123,8 @@ The scripts implement the method for one stack: **vLLM + LMCache**, with buffere
 cuFile GDS, and NIXL storage paths. The [minimal runbook](scripts/README.md#minimal-runbook--all-five-gates-one-configuration)
 runs all five gates in about 30 minutes on a prepared Linux host: two NVIDIA GPUs, a whole NVMe disk
 with GDS (`use_compat_mode : false`), and a vLLM + LMCache image ([how to get one](scripts/README.md#getting-an-image)).
+A host with one GPU and no GDS can still produce Gates 1, 2 and 5 on the POSIX arm; see
+[Preparing a host](scripts/README.md#preparing-a-host).
 
 Its step 2, `python3 -m kvprobe tier-check --tier-mount <tier mount>`, reads host conditions in seconds
 without changing anything, and stops the runbook when it returns `NOT READY`

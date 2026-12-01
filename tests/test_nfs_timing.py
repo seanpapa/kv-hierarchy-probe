@@ -322,6 +322,42 @@ class NfsTimingTests(unittest.TestCase):
         with self.assertRaises(NfsTimingError):
             self.document()
 
+    def test_hidden_file_under_pairs_is_ignored(self) -> None:
+        """A desktop metadata file next to the pairs does not block ingest."""
+        expected = self.document()
+        (self.root / "pairs/.DS_Store").write_bytes(b"\x00\x00\x00\x01Bud1")
+        self.assertEqual(self.document(), expected)
+        result = assess_evidence(self.document())
+        self.assertEqual(result["gates"][1]["status"], "PASS")
+
+    def test_hidden_non_file_entries_under_pairs_are_refused(self) -> None:
+        """Only hidden regular files are ignored; directories and aliases are not."""
+        hidden_dir = self.root / "pairs/.extra"
+        hidden_dir.mkdir()
+        with self.assertRaisesRegex(NfsTimingError, "unplanned pair directory"):
+            self.document()
+        hidden_dir.rmdir()
+        hidden_alias = self.root / "pairs/.alias"
+        hidden_alias.symlink_to(self.root / "plan.json")
+        with self.assertRaisesRegex(NfsTimingError, "unplanned pair directory"):
+            self.document()
+
+    def test_dangling_pair_alias_is_refused_not_incomplete(self) -> None:
+        """A dangling alias is an error, never a missing (incomplete) attempt."""
+        target = self.root / "pairs/pair-1"
+        shutil.rmtree(target)
+        target.symlink_to(self.root / "absent", target_is_directory=True)
+        with self.assertRaisesRegex(NfsTimingError, "must not be aliases"):
+            self.document()
+
+    def test_dangling_arm_alias_is_refused_not_incomplete(self) -> None:
+        """The same rule holds one level down, for an arm directory."""
+        arm = self.root / "pairs/pair-1/baseline"
+        shutil.rmtree(arm)
+        arm.symlink_to(self.root / "absent", target_is_directory=True)
+        with self.assertRaisesRegex(NfsTimingError, "must not be aliases"):
+            self.document()
+
     def test_stack_diagnostic_does_not_change_measurement(self) -> None:
         value = self.document()
         value["pairs"][0]["nfs"]["stack_health"] = {

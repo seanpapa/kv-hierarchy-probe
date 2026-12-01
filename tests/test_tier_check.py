@@ -40,7 +40,7 @@ from kvprobe.tier_check import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-SCHEMA = ROOT / "schemas" / "tier-check-v0.2.0.schema.json"
+SCHEMA = ROOT / "schemas" / "tier-check-v0.2.1.schema.json"
 RUNTIMES = ("docker", "info", "--format", "{{range $k, $v := .Runtimes}}{{$k}} {{end}}")
 ENDPOINT = ("docker", "context", "inspect", "--format", "{{.Endpoints.docker.Host}}")
 DAEMON_NAME = ("docker", "info", "--format", "{{.Name}}")
@@ -649,13 +649,15 @@ class CounterTests(unittest.TestCase):
         self.assertNotIn("not yet", t6["finding"])
 
     def test_io_not_yet_enabled_for_children_still_passes(self) -> None:
-        """A fresh host: the runtime enables io when it starts a container."""
+        """A fresh host: io is expected once Docker runs, not per container start."""
         host = FakeHost()
         host.files["/sys/fs/cgroup/cgroup.subtree_control"] = "cpu memory pids\n"
         t6 = _check(run_tier_check(_request(), host), "T6")
         self.assertEqual(t6["status"], PASS)
         self.assertIn("not yet enabled for child cgroups", t6["finding"])
-        self.assertIn("container runtime enables it", t6["finding"])
+        self.assertIn("expected once Docker runs", t6["finding"])
+        self.assertIn("records the counter as unavailable", t6["finding"])
+        self.assertNotIn("starts a container", t6["finding"])
 
     def test_missing_nvidia_fs_fails(self) -> None:
         """Without the driver there is no native path and no corroboration."""
@@ -1079,7 +1081,7 @@ class CommandTests(unittest.TestCase):
         )
         self.assertEqual(code, 0)
         document = json.loads(out)
-        self.assertEqual(document["tier_check_version"], "0.2.0")
+        self.assertEqual(document["tier_check_version"], "0.2.1")
         self.assertEqual(_check(document, "T11")["status"], PASS)
         self.assertIn("Overall: READY", err)
 

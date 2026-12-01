@@ -55,6 +55,10 @@ Every planned pair must stay represented, even when its capture is incomplete.
 | `candidate/client/baseline/` | Byte-for-byte copy of that pair's separate baseline originals |
 | Candidate G1 originals and per-pair scope files | NFS snapshots, source/file/KV proofs, path binding, `scope-before.json`, `scope-after.json`, `outer-mount-namespace.txt` |
 
+Under `pairs/`, hidden regular files such as `.DS_Store` are ignored. Any other entry that is not a
+planned pair ID is refused. A pair or arm directory replaced by a symbolic link is refused too, even
+when the link points nowhere; it is not counted as a missing attempt. Both refusals exit 2.
+
 Missing or contradictory evidence cannot be repaired by filling in a template. Generic NFS
 logs or a latency CSV do not supply this reference format. Live producer setup guidance
 remains follow-up work; see [reference APIs and qualification](NFS-RDMA-EXPERIMENTAL.md).

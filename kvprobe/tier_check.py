@@ -1072,9 +1072,10 @@ def check_cgroup_io(host: Host) -> CheckResult:
     Returns:
         ``FAIL`` without cgroup v2 or its ``io`` controller, else ``PASS``.
         The ``PASS`` finding says whether ``io`` is already enabled for child
-        cgroups (root ``cgroup.subtree_control``). When it is not, the
-        container runtime enables it as it starts a container, and the run
-        records the counter as unavailable if that does not happen.
+        cgroups (root ``cgroup.subtree_control``). When it is not, it is
+        expected once Docker runs (on one host checked it appeared when the
+        Docker service started), and a run whose container has no ``io.stat``
+        records the counter as unavailable.
     """
     title = "cgroup v2 io controller"
     controllers = host.read_text("/sys/fs/cgroup/cgroup.controllers")
@@ -1106,8 +1107,9 @@ def check_cgroup_io(host: Host) -> CheckResult:
             "T6",
             title,
             PASS,
-            "cgroup v2 with the io controller, not yet enabled for child cgroups; the container "
-            "runtime enables it when it starts a container",
+            "cgroup v2 with the io controller, not yet enabled for child cgroups; it is expected "
+            "once Docker runs, and a run whose container has no io.stat records the counter as "
+            "unavailable",
         )
     return CheckResult("T6", title, PASS, "cgroup v2 with the io controller")
 
@@ -1576,7 +1578,7 @@ def run_tier_check(request: TierCheckRequest, host: Host) -> dict[str, object]:
         check_container_runtime(host, docker),
     ]
     return {
-        "tier_check_version": "0.2.0",
+        "tier_check_version": "0.2.1",
         "tier_mount": request.tier_mount,
         "arm": request.arm,
         "device": {"key": device.key, "scope": device.scope, "disk": device.disk},
