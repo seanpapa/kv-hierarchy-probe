@@ -45,6 +45,14 @@ assessments; the separate 0.5.0 paired path adds narrowly qualified G1+G2 compar
 - Serving-candidate replay adds quiet-phase activity, READ RPC retry/timeout/error and request
   I/O-mode conflict diagnostics. Interphase activity now includes all retained I/O/RPC deltas.
   Raw counters remain intact; diagnostics do not produce a serving verdict or authorize claims.
+- `tier-check` T6 finding text (`tier_check_version` 0.2.1): when `io` is not yet enabled for child
+  cgroups, it now says `io` is expected once Docker runs. This matches [TIER-CHECK](docs/TIER-CHECK.md#4-the-checks);
+  statuses and readiness are unchanged.
+- Paired NFS ingest ignores hidden regular files such as `.DS_Store` under `pairs/` instead of
+  refusing them as unplanned pairs. A pair or arm directory replaced by a dangling symbolic link
+  is now refused as an alias, instead of being counted as a missing attempt.
+- The README's measurement section points a host with one GPU and no GDS to the POSIX path for
+  Gates 1, 2 and 5.
 
 ### Measurement boundary correction
 

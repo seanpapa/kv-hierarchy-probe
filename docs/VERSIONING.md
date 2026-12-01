@@ -32,7 +32,7 @@ and **V2** name a claim scope, not a number in any file; see [PROFILES.md](PROFI
 | `assessment_version` | `0.8.0` (existing paths), `0.9.0` (paired NFS) | — | The JSON that `report` emits | `kvprobe/report.py` (`ASSESSMENT_VERSION`) |
 | `normalized_by.version` | `0.4.3`, `0.1.0-experimental` | — | Legacy context adapter / experimental NFS reference adapter | `kvprobe/ingest.py` (`ADAPTER_VERSION`), `kvprobe/nfs_ingest.py` (`NFS_ADAPTER_VERSION`) |
 | `manifest_version` | `0.2.1` | — | The `doctor` capability manifest | `kvprobe/doctor.py` |
-| `tier_check_version` | `0.2.0` | — | The `tier-check` result: read-only host conditions for a local PCIe NVMe run; each check records `required_for_ready`, and a required `SKIP` blocks readiness. Not Gate 1 evidence | `kvprobe/tier_check.py`, `schemas/tier-check-v0.2.0.schema.json` |
+| `tier_check_version` | `0.2.1` | — | The `tier-check` result: read-only host conditions for a local PCIe NVMe run; each check records `required_for_ready`, and a required `SKIP` blocks readiness. Not Gate 1 evidence | `kvprobe/tier_check.py`, `schemas/tier-check-v0.2.1.schema.json` |
 | `geometry_version` | `0.2.0` | — | The `geometry` output | `kvprobe/geometry.py` |
 | `nfs_client_version` | `0.2.0-experimental` (workload checkpoint) | `0.1.0-experimental` (complete client), `0.2.0-experimental` (parent-bound workload) | Request originals can be evaluated before/without stack shutdown; lifecycle health is separate | `kvprobe/nfs_client.py`, `kvprobe/nfs_client_process.py` |
 | `nfs_client_observation_version` | `0.1.0-experimental` | — | Raw client observation view separates measurement availability from stack health; teardown is not a Gate 1 condition | `kvprobe/nfs_client.py` |
@@ -73,6 +73,11 @@ and **V2** name a claim scope, not a number in any file; see [PROFILES.md](PROFI
   New NFS arm identity binds opaque scope/service/export/client IDs, RDMA transport and I/O mode.
   Explicit draft 0.4.0 permits zero upper-tier reusable capacity for a controlled
   cache-disabled setup; 0.3.x validation and schema files keep requiring a positive capacity.
+- Correction: `tier_check_version` `0.2.0` → `0.2.1`. Only the T6 finding text changes, when `io`
+  is not yet enabled for child cgroups: it now says `io` is expected once Docker runs, instead of
+  saying the runtime enables it as it starts a container. Statuses, readiness and exit codes are
+  unchanged. New schema file `schemas/tier-check-v0.2.1.schema.json`; `tier-check-v0.2.0.schema.json`
+  stays for earlier results.
 
 
 The registry above describes the current checkout; an Unreleased entry is not a release. Each release below lists the contract versions it

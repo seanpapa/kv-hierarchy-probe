@@ -161,12 +161,28 @@ def write_timing_plan(
 
 def _directory(root: Path, name: str) -> Path:
     path = root / name
+    # Refuse aliases before resolving, so a dangling alias is an error rather
+    # than a missing original that would be recorded as an incomplete attempt.
+    if any(p.is_symlink() for p in [path, *path.parents] if p.is_relative_to(root)):
+        raise NfsTimingError("pair directories must not be aliases")
     resolved = path.resolve(strict=True)
     if not resolved.is_relative_to(root.resolve(strict=True)) or not resolved.is_dir():
         raise NfsTimingError("pair directory escapes campaign or is not a directory")
-    if any(p.is_symlink() for p in [path, *path.parents] if p.is_relative_to(root)):
-        raise NfsTimingError("pair directories must not be aliases")
     return resolved
+
+
+def _hidden_file(entry: Path) -> bool:
+    """Return whether a campaign entry is a hidden regular file.
+
+    Args:
+        entry: One entry of the ``pairs`` directory.
+
+    Returns:
+        True for a regular, non-alias file whose name starts with ``.``, such
+        as a desktop ``.DS_Store``. Planned pair IDs cannot start with ``.``,
+        so such a file can never stand in for a pair.
+    """
+    return entry.name.startswith(".") and not entry.is_symlink() and entry.is_file()
 
 
 def _arm(root: Path, plan: dict[str, Any], pair_id: str, mode: str) -> dict[str, Any]:
@@ -262,9 +278,13 @@ def build_nfs_timing_document(
     Returns:
         Explicit 0.5.0 evidence with all planned attempts, including missing ones.
         Captures without the declared plan and common warmups cannot be promoted.
+        Hidden regular files directly under ``pairs`` (such as ``.DS_Store``)
+        are ignored.
 
     Raises:
-        NfsTimingError: Contradictory or malformed originals.
+        NfsTimingError: Contradictory or malformed originals, including an
+            unplanned entry under ``pairs`` or an alias (even a dangling one)
+            in place of a pair or arm directory.
         IngestError: Nested G1/configuration originals cannot be reconciled.
         OSError: The root or plan is unavailable.
     """
@@ -275,7 +295,8 @@ def build_nfs_timing_document(
     expected = copy.deepcopy(configuration)
     expected["arms"][0]["tier_path"] = None
     pairs_root = _directory(root, "pairs")
-    if set(x.name for x in pairs_root.iterdir()) - set(plan["pair_ids"]):
+    entries = {x.name for x in pairs_root.iterdir() if not _hidden_file(x)}
+    if entries - set(plan["pair_ids"]):
         raise NfsTimingError("unplanned pair directory")
     for pair_id in plan["pair_ids"]:
         try:

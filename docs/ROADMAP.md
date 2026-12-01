@@ -1,6 +1,6 @@
 # Roadmap and known limitations
 
-> Reviewed: 2026-11-29. This page states what the probe does not verify yet and what is planned.
+> Reviewed: 2026-12-01. This page states what the probe does not verify yet and what is planned.
 > It is not a schedule. Items move or close through pull requests that update this page.
 
 **Verified today:** the established five-gate operational workflow uses local NVMe. A controlled,
@@ -72,6 +72,7 @@ in a release yet. Details are in the [CHANGELOG](../CHANGELOG.md).
 | Licence metadata | The package declares `Apache-2.0` as an SPDX expression, which clears setuptools' deprecation warning; the shipped LICENSE and NOTICE are unchanged | #31 | `0.2.1` |
 | NFS/RDMA Gate 1 reference path | An explicit `ingest --adapter nfs-reference` normalizes qualified retained originals. A controlled, serialized reference request passed Gate 1. The report assesses G1 only: a G1 PASS keeps the overall result `PARTIAL`; adverse measurements retain their FAIL, UNPROVEN or INVALID verdicts. Legacy NFS scope mixing is refused. Producer guidance and live negative coverage remain [follow-up work](#next) ([reference path](NFS-RDMA-EXPERIMENTAL.md)) | #33 | `unreleased` |
 | Paired NFS Gate 2 checkpoint | An explicit `ingest --adapter nfs-paired` (evidence 0.5.0) binds a declared serial schedule, common warmup and first-output receipts to each pair's qualified Gate 1 evidence. A valid comparison passes Gate 2 whether retrieval is faster, equal or slower, and every planned attempt stays in the report. Gates 3–5 remain unmeasured, so the overall result stays `PARTIAL` with performance claims suppressed ([paired quickstart](NFS-PAIRED-QUICKSTART.md)) | #35 | `unreleased` |
+| Small corrections | The README points a host with one GPU and no GDS to the POSIX path for Gates 1, 2 and 5; the `tier-check` T6 finding now matches [TIER-CHECK](TIER-CHECK.md#4-the-checks) (`io` is expected once Docker runs); paired NFS ingest ignores hidden regular files such as `.DS_Store` directly under `pairs/` and refuses symbolic links, including dangling ones, in place of a pair or arm directory ([paired quickstart](NFS-PAIRED-QUICKSTART.md)) | #41 | `unreleased` |
 
 The Gate 4 write counter is host-wide; an observed write does not place the entry on the target
 device. A Gate 3 `fallback` remains unsplit, as a documented limit
