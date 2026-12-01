@@ -8,12 +8,9 @@ serialized NFS/RDMA reference request has also passed Gate 1; its adapter is ava
 unreleased, and assesses Gate 1 only. See [Scope — what is verified today](../README.md#scope--what-is-verified-today).
 The separate 0.5.0 paired contract is implemented on main and unreleased.
 
-**Author-reported hardware result; not verifiable from this checkout.** The author
-reports one controlled three-pair tiny-reference campaign on their hardware with
-G1+G2 PASS, overall PARTIAL and performance claims suppressed. Its originals are
-retained in access-controlled storage outside this repository. The bundled
-`examples/nfs-paired/valid-slower.json` is synthetic and contains one pair; it is
-not evidence of the reported campaign. G3–5 remain unmeasured.
+The paired NFS comparison has been run once, on the maintainer's hardware (Gates 1 and 2
+passed, overall PARTIAL). Its raw data is not published; [EVIDENCE](EVIDENCE.md) says what
+this run does and does not show.
 
 The sections below separate known limits from follow-up work. Planned work does not extend that scope.
 
@@ -28,7 +25,7 @@ adapter and Gate 1 assessment are implemented on main (unreleased; see [complete
 as is the paired G1+G2 checkpoint (evidence 0.5.0).
 The remaining work is repeatable live producer setup guidance and integrated client-cache-negative
 coverage. The paired G1+G2 path includes [synthetic reports and retained-campaign ingest
-guidance](NFS-PAIRED-QUICKSTART.md). Broader repetition is a separate scope decision. The author-reported pilot does not close the live client-cache-negative or live
+guidance](NFS-PAIRED-QUICKSTART.md). Broader repetition is a separate scope decision. The maintainer's paired run does not close the live client-cache-negative or live
 producer-setup follow-up.
 See [reference APIs and remaining work](NFS-RDMA-EXPERIMENTAL.md).
 

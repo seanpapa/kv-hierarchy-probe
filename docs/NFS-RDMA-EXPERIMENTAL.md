@@ -12,12 +12,11 @@ other stacks/layouts remain follow-up work. Existing CLI defaults are unchanged.
 The separate 0.5.0 paired contract is implemented on main and unreleased. It does not
 change the G1-only 0.4.0 contract or establish an NFS five-gate result.
 
-**Author-reported hardware result; not verifiable from this checkout.** The author
-reports one controlled three-pair tiny-reference campaign on their hardware with
-G1+G2 PASS, overall PARTIAL and performance claims suppressed. Its originals are
-retained in access-controlled storage outside this repository. The bundled
-`examples/nfs-paired/valid-slower.json` is synthetic and contains one pair; it is
-not evidence of the reported campaign. G3–5 remain unmeasured.
+**NFS hardware runs so far.** The maintainer has run the paired NFS comparison once, on
+their own hardware: three pairs, Gates 1 and 2 passed, Gates 3–5 not measured. The overall
+result is therefore PARTIAL and the report makes no performance claim. The raw data is not
+published, so the run cannot be checked from this repository.
+`examples/nfs-paired/valid-slower.json` is a synthetic one-pair example, not data from that run.
 
 See [paired timing](#paired-nfs-checkpoint-explicit-first-output-evidence).
 
@@ -179,8 +178,7 @@ Start with the [paired NFS quickstart](NFS-PAIRED-QUICKSTART.md) for runnable sy
 reports, expected exit codes and a retained-campaign ingest recipe.
 
 The separate `nfs-paired` adapter and evidence 0.5.0 add a serial tiny-reference comparison
-contract. Hardware execution is author-reported, with the checkout-verifiability
-limitation stated above. Broader workload and independent acceptance remain unverified. Existing `nfs-reference` ingest and evidence 0.4.0 remain G1-only. Captures
+contract. Its one hardware run so far is the maintainer's, described above. Broader workload and independent acceptance remain unverified. Existing `nfs-reference` ingest and evidence 0.4.0 remain G1-only. Captures
 without a declared plan and common warmup cannot be promoted by adding a timing number or
 declaring G1 PASS.
 
@@ -213,4 +211,4 @@ The normalized 0.5.0 reader also checks that the actual NFS runtime/cache settin
 with its single G1 checkpoint, including CPU reuse, chunk policy, backend locations, tier
 path and I/O mode. Missing weight identities and malformed nested input are refused.
 Raw captures and normalized documents remain trusted-producer evidence, not authenticated
-hardware execution. The author-reported pilot does not qualify every schema-valid input.
+hardware execution. The maintainer's run does not qualify every schema-valid input.
