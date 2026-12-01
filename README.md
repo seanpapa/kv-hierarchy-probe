@@ -141,12 +141,11 @@ NVMe. NFS/RDMA has two implemented, unreleased evidence paths: `nfs-reference` (
 Gate 1 only; `nfs-paired` (0.5.0) assesses matched Gate 1+2 evidence. These are assessment
 capabilities; establishing service on a particular host requires that run's qualified evidence.
 
-**NFS hardware results cannot be independently verified from this checkout.** The maintainer reports
-one controlled three-pair tiny-reference campaign on their hardware with G1+G2 PASS, overall
-PARTIAL and performance claims suppressed. Its originals are retained in access-controlled
-storage outside this repository. The bundled `examples/nfs-paired/valid-slower.json` is synthetic
-and contains one pair; it is not evidence of the reported campaign. G3–5 remain unmeasured
-for the NFS paths.
+**NFS hardware runs so far.** The maintainer has run the paired NFS comparison once, on
+their own hardware: three pairs, Gates 1 and 2 passed, Gates 3–5 not measured. The overall
+result is therefore PARTIAL and the report makes no performance claim. The raw data is not
+published, so the run cannot be checked from this repository.
+`examples/nfs-paired/valid-slower.json` is a synthetic one-pair example, not data from that run.
 
 REMOTE splits by how the storage is attached.
 
