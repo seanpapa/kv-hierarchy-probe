@@ -183,7 +183,14 @@ admission half of the decision.
 
 ### Gate 3 — Admission cost
 
-*Implemented in:* [`../scripts/g3_admission_cost.sh`](../scripts/g3_admission_cost.sh) + `.py` — every store/reuse attempt retained and classified with host-wide `nvidia-fs` counters.
+*Local reference implementation:* [`../scripts/g3_admission_cost.sh`](../scripts/g3_admission_cost.sh) + `.py` — every store/reuse attempt retained and classified with host-wide `nvidia-fs` counters.
+
+*NFS/RDMA reference:* explicit `ingest --adapter nfs-admission` uses separate recompute-S/R,
+store/reuse first-output originals, NFS WRITE/READ controls and actual entry-ready evidence.
+Its metric is application-observed first output, not HTTP TTFT. Only the qualified direct-I/O
+tiny target-tier route is supported; unknown non-target outcomes stay UNPROVEN. G4/5 remain
+unsupported, so G1–G3 PASS is PARTIAL with claims suppressed. Start with the
+[synthetic reports and retained-originals guide](NFS-ADMISSION-EXPERIMENTAL.md).
 
 **Asks:** How many times must an entry be reused before writing it into the tier pays for itself?
 

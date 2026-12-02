@@ -1,6 +1,6 @@
 # Roadmap and known limitations
 
-> Reviewed: 2026-12-01. This page states what the probe does not verify yet and what is planned.
+> Reviewed: 2026-12-03. This page states what the probe does not verify yet and what is planned.
 > It is not a schedule. Items move or close through pull requests that update this page.
 
 **Verified today:** the established five-gate operational workflow uses local NVMe. A controlled,
@@ -8,9 +8,10 @@ serialized NFS/RDMA reference request has also passed Gate 1; its adapter is ava
 unreleased, and assesses Gate 1 only. See [Scope — what is verified today](../README.md#scope--what-is-verified-today).
 The separate 0.5.0 paired contract is implemented on main and unreleased.
 
-The paired NFS comparison has been run once, on the maintainer's hardware (Gates 1 and 2
-passed, overall PARTIAL). Its raw data is not published; [EVIDENCE](EVIDENCE.md) says what
-this run does and does not show.
+The maintainer reports an earlier three-pair G1+G2 campaign and a separate three-entry
+G1+G2+G3 admission campaign on their hardware, both overall PARTIAL. Original campaigns
+are not published and cannot be verified from this checkout; examples are synthetic.
+[EVIDENCE](EVIDENCE.md) states the boundary and remaining independent-reproduction limits.
 
 The sections below separate known limits from follow-up work. Planned work does not extend that scope.
 
@@ -19,6 +20,13 @@ and stacks are welcome as GitHub issues, including results that do not pass; ple
 names and internal paths.
 
 ## Next
+
+**NFS admission: live collection guidance and non-target qualification.** Explicit offline
+G1–G3 assessment and [four GPU-free synthetic reports](NFS-ADMISSION-EXPERIMENTAL.md) are
+implemented and unreleased. The limited reported campaign above does not provide a turnkey
+collection workflow or qualify other stacks/layouts. Remaining work is a public live
+setup/collection runbook and evidence-backed non-target outcomes. G4/5 and unknown
+non-target routes remain unsupported. Earlier paired captures are not admission evidence.
 
 **NFS/RDMA follow-up: producer guidance and live negative coverage.** The reference-originals
 adapter and Gate 1 assessment are implemented on main (unreleased; see [completed work](#recently-completed-on-main)),

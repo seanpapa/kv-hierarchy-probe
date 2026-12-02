@@ -28,8 +28,8 @@ and **V2** name a claim scope, not a number in any file; see [PROFILES.md](PROFI
 | Field | Written | Also read | What it versions | Defined in |
 |---|---|---|---|---|
 | `version` | `0.3.0.dev0` | — | The package | `pyproject.toml` |
-| `schema_version` | `0.3.2`, `0.4.0`, `0.5.0` | `0.3.0`, `0.3.1`, `0.3.2`, `0.4.0`, `0.5.0` | Legacy local evidence, NFS G1-only 0.4.0, or explicit paired NFS G1+G2 0.5.0 (one controlled tiny pilot) | `kvprobe/ingest.py`, `kvprobe/report.py`, `kvprobe/scope_contract.py`, `kvprobe/nfs_timing.py`, [EVIDENCE.md](EVIDENCE.md#versioned-contracts) |
-| `assessment_version` | `0.8.0` (existing paths), `0.9.0` (paired NFS) | — | The JSON that `report` emits | `kvprobe/report.py` (`ASSESSMENT_VERSION`) |
+| `schema_version` | `0.3.2`, `0.4.0`, `0.5.0`, `0.6.0` | `0.3.0`, `0.3.1`, `0.3.2`, `0.4.0`, `0.5.0`, `0.6.0` | Legacy local evidence, NFS G1-only, paired NFS G1+G2, or explicit retained NFS G1+G2+G3 admission envelope | `kvprobe/ingest.py`, `kvprobe/report.py`, `kvprobe/scope_contract.py`, `kvprobe/nfs_timing.py`, `kvprobe/nfs_admission.py`, [EVIDENCE.md](EVIDENCE.md#versioned-contracts) |
+| `assessment_version` | `0.8.0` (existing paths), `0.9.0` (paired NFS), `0.10.0` (admission NFS) | — | The JSON that `report` emits | `kvprobe/report.py` (`ASSESSMENT_VERSION`), `kvprobe/nfs_timing.py`, `kvprobe/nfs_admission.py` |
 | `normalized_by.version` | `0.4.3`, `0.1.0-experimental` | — | Legacy context adapter / experimental NFS reference adapter | `kvprobe/ingest.py` (`ADAPTER_VERSION`), `kvprobe/nfs_ingest.py` (`NFS_ADAPTER_VERSION`) |
 | `manifest_version` | `0.2.1` | — | The `doctor` capability manifest | `kvprobe/doctor.py` |
 | `tier_check_version` | `0.2.1` | — | The `tier-check` result: read-only host conditions for a local PCIe NVMe run; each check records `required_for_ready`, and a required `SKIP` blocks readiness. Not Gate 1 evidence | `kvprobe/tier_check.py`, `schemas/tier-check-v0.2.1.schema.json` |
@@ -41,6 +41,8 @@ and **V2** name a claim scope, not a number in any file; see [PROFILES.md](PROFI
 | `nfs_path_binding_version` | `0.1.0-experimental` | `0.1.0-experimental` | Read-only process/path-to-counter-filesystem metadata; matched is not serving verification or exclusive/export-subtree proof | `kvprobe/nfs_path_binding.py` |
 | `nfs_serving_capture_version` | `0.1.0-experimental` | `0.1.0-experimental` | Raw serving-callback candidate capture and replay; client/baseline provenance and competing I/O remain unqualified, no serving verdict | `kvprobe/nfs_serving.py` |
 | `nfs_capture_version` | `0.1.0-experimental` | `0.1.0-experimental` | Raw NFS snapshot, operation and file-I/O bundle manifests; observation only, not normalized serving evidence | `kvprobe/nfs_bundle.py` |
+| `nfs_admission_plan_version` | `0.1.0-experimental` | `0.1.0-experimental` | Ex-ante tiny admission schedule with separate store/reuse recompute arms, common timing plan and declared expected reuses; not execution or Gate 3 proof | `kvprobe/nfs_admission_plan.py` |
+| `nfs_write_capture_version` | `0.1.0-experimental` | `0.1.0-experimental` | Raw WRITE callback window with retained proc originals; no store-ready, serving or Gate 3 verdict | `kvprobe/nfs_write_observation.py` |
 | `nfs_timing_plan_version` | `0.1.0-experimental` | `0.1.0-experimental` | Predeclared bounded serial pair IDs, clock domain and common warmup policy; not execution proof | `kvprobe/nfs_timing.py` |
 | `first_output_timing_version` | `0.1.0-experimental` | `0.1.0-experimental` | Raw serial application-first-output timing prototype; neither serving verification nor Gate 2 assessment | `kvprobe/first_output_timing.py` |
 | `diagnostic_version` | — | `0.1.0-experimental` | Legacy NFS file-I/O diagnostic input; missing snapshot provenance stays unavailable | `kvprobe/nfs_bundle.py` |
@@ -56,6 +58,33 @@ and **V2** name a claim scope, not a number in any file; see [PROFILES.md](PROFI
 ## History
 
 ### Unreleased (0.3.0.dev0)
+
+- Incompatible admission assessment correction: 0.9.1 → 0.10.0. Accept the reviewed
+  save method's exact NVTX plus zero-argument `torch.inference_mode()` decorators,
+  while still requiring every canonical method body and rejecting other decorators.
+  The earlier parsing fixture omitted that real decorator and could falsely leave
+  an otherwise qualified 0.6.0 store UNPROVEN. Preserve the decorator in the fixture
+  and test altered arguments, names, placement and duplicates. This reader correction
+  alone establishes no live result; local, G1-only and paired NFS contracts/assessments remain unchanged.
+
+- Explicit `ingest --adapter nfs-admission` writes a new 0.6.0 envelope with a frozen
+  admission plan, unchanged 0.5.0 reuse evidence and retained S-baseline/store originals.
+  The admission assessment initially used 0.9.1. A source-qualification correction below
+  advances this path to 0.10.0; existing 0.3.x/0.4.0/0.5.0 assessments stay unchanged.
+  Report independently checks store completion/source/physical originals and all planned
+  attempts before computing admission economics. A valid unfavorable measurement can pass
+  G3 with NOT_ECONOMICAL. Unknown non-target routes remain unproven.
+- G4/5 remain unsupported for the admission envelope, so even G1–G3 PASS is overall PARTIAL:
+  performance claims and numeric metrics stay withheld. Examples/CPU fixtures are synthetic.
+  A separate maintainer-reported three-entry execution has unpublished originals and cannot
+  be verified from this checkout; see [EVIDENCE](EVIDENCE.md). See
+  [the admission contract](NFS-ADMISSION-EXPERIMENTAL.md).
+
+- Experimental admission plans freeze separate store/reuse recompute roles and an ex-ante
+  reuse estimate; they do not establish execution or a Gate 3 result.
+- Experimental WRITE capture/replay adds a separate raw window contract. Existing snapshot,
+  read-only operation contracts remain unchanged. The raw helper itself grants no Gate 3
+  assessment or live acceptance; the explicit admission envelope above is assessed separately.
 
 - Development checkpoint, not a published release or generalized hardware support claim.
   Explicit NFS reference ingest writes 0.4.0 and report judges Gate 1; Gates 2–5 remain

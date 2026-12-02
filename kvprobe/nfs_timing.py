@@ -366,9 +366,25 @@ def build_nfs_timing_document(
     return document
 
 
-def _observed(
-    arm: dict[str, Any], plan: dict[str, Any], *, baseline: bool
+def validate_timing_arm(
+    arm: dict[str, Any], plan: dict[str, Any], *, baseline: bool,
+    request_id: str = "retrieve-1",
 ) -> dict[str, Any]:
+    """Validate a normalized serial arm against the shared first-output policy.
+
+    Args:
+        arm: Retained profile, request, timing, warmups and original references.
+        plan: Valid common timing plan.
+        baseline: Require cache-off timings and no prime when True.
+        request_id: Exact observer ID; existing paired callers keep retrieve-1.
+
+    Returns:
+        Validated timing with derived durations. No serving verdict is granted.
+
+    Raises:
+        NfsTimingError: Contradictory profile, timing, warmup or source bindings.
+        ValueError: Malformed first-output observation.
+    """
     _keys(
         arm,
         {
@@ -509,7 +525,7 @@ def _observed(
         or raw["input_sha256"] != _digest(request["input"])
         or [raw["submitted_ns"], raw["completed_ns"]] != request.get("interval_ns")
         or raw["events"][-1]["token_ids"] != request.get("output_token_ids")
-        or raw["request_id"] != "retrieve-1"
+        or raw["request_id"] != request_id
         or raw["max_tokens"] != sampling["max_tokens"]
     ):
         raise NfsTimingError("timing source/input/interval/output binding mismatch")
@@ -628,8 +644,8 @@ def assess_nfs_timing(
             raise NfsTimingError(
                 "complete pair requires independent 0.4.0 Gate 1 evidence"
             )
-        base = _observed(row["baseline"], plan, baseline=True)
-        nfs = _observed(row["nfs"], plan, baseline=False)
+        base = validate_timing_arm(row["baseline"], plan, baseline=True)
+        nfs = validate_timing_arm(row["nfs"], plan, baseline=False)
         if (
             row["baseline"]["profile"] != row["nfs"]["profile"]
             or row["baseline"]["helper_sha256"] != row["nfs"]["helper_sha256"]

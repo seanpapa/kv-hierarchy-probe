@@ -20,6 +20,7 @@ from .model_source import (
     load_model_config_file,
     load_model_reference,
 )
+from .nfs_admission import build_nfs_admission_document
 from .nfs_ingest import build_nfs_document
 from .nfs_timing import build_nfs_timing_document
 from .nvme_capture import CaptureError, capture_namespace
@@ -950,16 +951,19 @@ def _ingest(args: argparse.Namespace) -> int:
         reconciled without inventing a fact.
     """
     try:
-        if getattr(args, "adapter", "legacy") in {"nfs-reference", "nfs-paired"}:
+        if getattr(args, "adapter", "legacy") in {
+            "nfs-reference", "nfs-paired", "nfs-admission"
+        }:
             if len(args.run) != 1 or args.expected_reuses is not None:
                 raise IngestError(
                     "NFS adapters take one extracted run and no expected-reuses"
                 )
             configuration = json.loads(args.configuration.read_text(encoding="utf-8"))
-            builder = (
-                build_nfs_timing_document if args.adapter == "nfs-paired"
-                else build_nfs_document
-            )
+            builder = {
+                "nfs-reference": build_nfs_document,
+                "nfs-paired": build_nfs_timing_document,
+                "nfs-admission": build_nfs_admission_document,
+            }[args.adapter]
             document = builder(args.run[0], configuration, args.run_id)
         else:
             document = ingest_files(
@@ -973,7 +977,9 @@ def _ingest(args: argparse.Namespace) -> int:
         print(rendered, end="")
     else:
         try:
-            if getattr(args, "adapter", "legacy") in {"nfs-reference", "nfs-paired"}:
+            if getattr(args, "adapter", "legacy") in {
+                "nfs-reference", "nfs-paired", "nfs-admission"
+            }:
                 with args.output.open("x", encoding="utf-8") as stream:
                     stream.write(rendered)
             else:
@@ -1541,7 +1547,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     ingest_parser.add_argument("run", type=Path, nargs="+")
     ingest_parser.add_argument(
-        "--adapter", choices=("legacy", "nfs-reference", "nfs-paired"),
+        "--adapter", choices=("legacy", "nfs-reference", "nfs-paired", "nfs-admission"),
         default="legacy",
         help="explicit evidence path; default unchanged",
     )

@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kv-hierarchy-probe:evidence:0.6.0",
+  "title": "Experimental retained NFS G1+G2+G3 admission evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "plan",
+    "plan_sha256",
+    "reuse_evidence",
+    "attempts"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.6.0"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "plan": {
+      "$ref": "#/$defs/plan"
+    },
+    "plan_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "reuse_evidence": {
+      "$ref": "urn:kv-hierarchy-probe:evidence:0.5.0"
+    },
+    "attempts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "entry_id",
+              "status",
+              "originals"
+            ],
+            "properties": {
+              "entry_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "const": "complete"
+              },
+              "originals": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "store_baseline",
+                  "candidate",
+                  "scope"
+                ],
+                "properties": {
+                  "store_baseline": {
+                    "$ref": "#/$defs/originals"
+                  },
+                  "candidate": {
+                    "$ref": "#/$defs/originals"
+                  },
+                  "scope": {
+                    "$ref": "#/$defs/originals"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "entry_id",
+              "status",
+              "reason"
+            ],
+            "properties": {
+              "entry_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "const": "incomplete"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nfs_admission_plan_version",
+        "created_ns",
+        "timing_plan",
+        "expected_reuses",
+        "order",
+        "reuse_attempts_per_entry"
+      ],
+      "properties": {
+        "nfs_admission_plan_version": {
+          "const": "0.1.0-experimental"
+        },
+        "created_ns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "timing_plan": {
+          "$ref": "urn:kv-hierarchy-probe:evidence:0.5.0#/$defs/plan"
+        },
+        "expected_reuses": {
+          "type": "number",
+          "minimum": 0
+        },
+        "order": {
+          "const": [
+            "recompute_store",
+            "recompute_reuse",
+            "candidate_store_reuse"
+          ]
+        },
+        "reuse_attempts_per_entry": {
+          "const": 1
+        }
+      }
+    },
+    "original": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bytes",
+        "sha256",
+        "text"
+      ],
+      "properties": {
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "originals": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[A-Za-z0-9_./-]+$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/original"
+      }
+    }
+  }
+}

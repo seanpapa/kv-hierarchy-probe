@@ -99,7 +99,7 @@ def compute_readings(payload: dict[str, Any]) -> dict[str, Any]:
         "claims_allowed": claims_allowed,
     }
     if (assessment["overall"] == "INVALID"
-            or payload.get("schema_version") in {"0.4.0", "0.5.0"}):
+            or payload.get("schema_version") in {"0.4.0", "0.5.0", "0.6.0"}):
         return result
     evidence = payload["evidence"]
 

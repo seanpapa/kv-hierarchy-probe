@@ -7,6 +7,7 @@ The hero image assets/kv-hierarchy-probe-hero-v2.png is licensed separately
 under the Creative Commons Attribution 4.0 International license; see
 assets/README.md.
 
-The parsing-only fixture tests/fixtures/nfs/layout-source.txt derives three
-LocalDiskBackend method shapes from LMCache (Apache-2.0). It is modified
-for synthetic source-contract testing and contains no measurement data.
+The parsing-only fixtures tests/fixtures/nfs/layout-source.txt and
+tests/fixtures/nfs/admission-layout-source.txt derive LocalDiskBackend
+layout and completion method shapes from LMCache (Apache-2.0). They are
+modified for synthetic source-contract testing and contain no measurement data.
