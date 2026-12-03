@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Draft evidence 0.4.0 scope/configuration binding checks; no serving assessment."""
+"""Evidence 0.4.0 scope/configuration binding checks; no serving assessment."""
 
 # Standard
 from typing import Any
@@ -10,14 +10,14 @@ from .tier_scope import ScopeError, validate_target_scope
 
 
 def validate_scope_bindings(payload: Any) -> dict[str, str]:
-    """Check draft service scopes against versioned configuration fingerprints.
+    """Check evidence 0.4.0 service scopes against versioned configuration fingerprints.
 
     This API validates scope declarations and their bindings only. It does not
     validate the complete evidence envelope, read raw artifacts, assess a gate,
     or authorize performance claims. The report applies the separate gate policy.
 
     Args:
-        payload: Parsed draft 0.4.0 evidence document.
+        payload: Parsed evidence 0.4.0 document.
 
     Returns:
         Configuration ID-to-fingerprint mapping after checking scoped requests.

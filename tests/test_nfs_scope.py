@@ -43,7 +43,7 @@ def example() -> dict[str, Any]:
 
 
 def scoped() -> dict[str, Any]:
-    """Create draft declarations only; these are not measured serving evidence."""
+    """Create evidence 0.4.0 declarations only; these are not measured serving evidence."""
     document = example()
     document["schema_version"] = "0.4.0"
     entry = document["configurations"][0]
@@ -64,7 +64,7 @@ def scoped() -> dict[str, Any]:
 
 
 def validator(fragment: str | None = None) -> Any:
-    """Resolve the draft schema locally using test-only JSON Schema libraries."""
+    """Resolve the evidence 0.4.0 schema locally using test-only JSON Schema libraries."""
     # Third Party
     from jsonschema import Draft202012Validator
     from referencing import Registry, Resource
@@ -81,7 +81,7 @@ def validator(fragment: str | None = None) -> Any:
 
 
 class ScopeContractTests(unittest.TestCase):
-    """Public API tests for the draft scope and legacy rejection boundary."""
+    """Public API tests for the evidence 0.4.0 scope and legacy rejection boundary."""
 
     def test_legacy_fingerprint_is_byte_for_byte_unchanged(self) -> None:
         """Version selection adds no bytes to an existing canonical configuration."""
@@ -114,7 +114,7 @@ class ScopeContractTests(unittest.TestCase):
             validate_configuration(parameters, evidence_version="0.4.0"), parameters
         )
 
-    def test_zero_upper_tier_is_explicit_draft_only(self) -> None:
+    def test_zero_upper_tier_is_explicit_0_4_0_only(self) -> None:
         """Disabled upper-tier reuse uses zero, never a fabricated capacity."""
         parameters = scoped()["configurations"][0]["parameters"]
         parameters["cache"]["upper_tier_capacity_bytes"] = 0
@@ -350,8 +350,8 @@ class ScopeContractTests(unittest.TestCase):
 class ScopeSchemaTests(unittest.TestCase):
     """Schema parity for new fields; schema validation is a test-only dependency."""
 
-    def test_draft_schema_and_generic_fixture_are_valid(self) -> None:
-        """The complete draft references frozen legacy definitions offline."""
+    def test_scope_schema_and_generic_fixture_are_valid(self) -> None:
+        """The complete 0.4.0 schema references frozen legacy definitions offline."""
         v = validator()
         v.check_schema(v.schema)
         # Scope declarations alone are no longer complete report evidence.
@@ -419,8 +419,8 @@ class ScopeSchemaTests(unittest.TestCase):
                 accepted = False
             self.assertEqual(accepted, not list(v.iter_errors(value)))
 
-    def test_draft_schema_cannot_label_nfs_as_device_filtered(self) -> None:
-        """The draft request requires both the scope and the false device flag."""
+    def test_scope_schema_cannot_label_nfs_as_device_filtered(self) -> None:
+        """The 0.4.0 request requires both the scope and the false device flag."""
         for action in ("missing", "device_true", "wrong_provider"):
             document = scoped()
             record = document["evidence"]["attribution"]["requests"][0]["attribution"]

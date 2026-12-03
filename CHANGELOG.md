@@ -4,12 +4,19 @@ The public history of this repository starts at its first release. Development b
 in a private repository; the first entry summarizes what that work produced rather than reproducing
 its commit history. Data-contract versions are listed in [docs/VERSIONING.md](docs/VERSIONING.md).
 
-## Unreleased (0.3.0.dev0)
+## 0.3.0 — 2026-12-04
 
-The NFS/RDMA reference path is implemented on main and unreleased. A controlled, serialized
-reference request passed Gate 1. See the [adapter, policy and remaining work](docs/NFS-RDMA-EXPERIMENTAL.md).
-Generalized verified support is not declared. NFS evidence 0.4.0 supplies G1-only
-assessments; the separate 0.5.0 paired path adds narrowly qualified G1+G2 comparisons.
+This minor version adds explicit NFS/RDMA reference evidence paths: 0.4.0 for Gate 1,
+0.5.0 for paired Gates 1–2 and 0.6.0 for admission Gates 1–3. Under the pre-1.0 rule,
+the minor bump is required because legacy evidence that mixes NFS service scope with
+block-device identity is now refused. Valid local evidence keeps its verdicts.
+
+The NFS paths require qualified retained originals from a tiny BF16 TP=1 serialized reference
+producer. They do not provide a turnkey live collection workflow or general NFS-stack qualification.
+NFS Gates 4–5 remain unsupported, so even Gates 1–3 PASS is overall PARTIAL with performance claims
+and numeric metrics suppressed. The maintainer's small hardware campaigns have unpublished raw
+data; bundled examples are synthetic. See [scope and remaining work](docs/NFS-RDMA-EXPERIMENTAL.md)
+and the [contract registry](docs/VERSIONING.md).
 
 ### NFS admission evidence and reports
 
@@ -36,7 +43,7 @@ assessments; the separate 0.5.0 paired path adds narrowly qualified G1+G2 compar
 ### Changed
 
 - Legacy evidence with NFS service-scope declarations is now refused instead of silently judged as
-  block-device evidence. This is an incompatible input boundary, targeting the next minor release.
+  block-device evidence. This incompatible input boundary is why this version is a minor release.
   Schema-valid local examples keep their results. General NFS serving-stack support is not declared.
 
 ### Paired NFS comparison (limited controlled pilot)
@@ -112,7 +119,7 @@ assessments; the separate 0.5.0 paired path adds narrowly qualified G1+G2 compar
 - Experimental tiny reference-client replay cross-checks original input/output, an independent
   recompute baseline, model/package/source digests, process lifetime and four KV byte originals.
   NFS candidates also join callback timing/bytes and bracketing process/path receipts. These are
-  consistency observations; source/runtime/isolation originals are required by the explicit reference adapter. Explicit draft 0.4.0 permits zero upper-tier reusable capacity; legacy 0.3.x does not.
+  consistency observations; source/runtime/isolation originals are required by the explicit reference adapter. Explicit evidence 0.4.0 permits zero upper-tier reusable capacity; legacy 0.3.x does not.
 
 - Experimental read-only process/path binding captures PID/start-time, cmdline, namespace and
   kernel-resolved FD mount/device metadata. Replay distinguishes a shared NFS counter filesystem,
@@ -125,7 +132,7 @@ assessments; the separate 0.5.0 paired path adds narrowly qualified G1+G2 compar
   output comparisons and phase/gap deltas, while withholding serving verification pending client,
   baseline and isolation qualification. The explicit reference adapter performs a separate normalized assessment.
 
-- Draft evidence 0.4.0 scope schema and explicit version-aware configuration fingerprint/binding
+- Experimental evidence 0.4.0 scope schema and explicit version-aware configuration fingerprint/binding
   APIs distinguish NFS service/export/client identity from a device filter. The explicit reference adapter and report branch use the new contract; legacy CLI defaults remain unchanged.
 
 - Experimental raw NFS/RDMA capture and replay APIs retain per-snapshot namespace and clock-domain

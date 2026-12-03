@@ -1,7 +1,7 @@
 # NFS admission evidence: try a report, then ingest retained originals
 
 Use a checkout listing `nfs-admission` in `python3 -m kvprobe ingest --help`.
-This explicit 0.6.0 path is implemented and unreleased. It assesses newly instrumented
+This explicit 0.6.0 path is included in package 0.3.0. It assesses newly instrumented
 retained originals; earlier paired-only captures are not admission evidence.
 
 ## 1. See the decisions without a GPU

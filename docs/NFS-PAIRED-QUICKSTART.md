@@ -1,7 +1,7 @@
 # Paired NFS evidence: try a report, then ingest retained originals
 
 Use a checkout that lists `nfs-paired` in `python3 -m kvprobe ingest --help`.
-This path is unreleased. Run the commands from the repository root.
+This path is included in package 0.3.0. Run the commands from the repository root.
 
 ## 1. See the two decisions without a GPU
 

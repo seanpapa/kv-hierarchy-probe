@@ -3,13 +3,13 @@
 # NFS/RDMA reference checkpoints
 
 Raw capture/replay, explicit reference-originals ingest and NFS-service Gate 1 assessment are
-available on main and unreleased. A controlled, serialized reference request has passed Gate 1
+included in package 0.3.0. A controlled, serialized reference request has passed Gate 1
 using qualified retained NFS/RDMA originals. The path is limited to a trusted tiny BF16 TP=1
 reference producer and one chunk retrieval. The existing five-gate operational workflow uses local
 NVMe. Live producer setup guidance, integrated client-cache-negative coverage and qualification of
 other stacks/layouts remain follow-up work. Existing CLI defaults are unchanged.
 
-The separate 0.5.0 paired contract is implemented on main and unreleased. It does not
+The separate 0.5.0 paired contract is also included in package 0.3.0. It does not
 change the G1-only 0.4.0 contract or establish an NFS five-gate result.
 
 **NFS hardware runs so far.** The maintainer has run two NFS campaigns on their own
@@ -54,7 +54,7 @@ Mount-scoped intervals are not request-ID hardware traces.
 | `kvprobe.nfs_ingest` | Normalize the explicit trusted reference format into NFS Gate 1-only evidence | Default ingest remains legacy; no live access or output overwrite |
 | `kvprobe.nfs_qualification` | Recompute source-build identity, recognize raw-layout AST shapes, compare physical originals and bound namespace facts | Unknown source/layout stays unqualified; hashes are not execution authentication |
 | `kvprobe.nfs_policy` | Classify typed NFS request observations | No stack-exit condition; missing, contradicted and invalid facts remain distinct |
-| `kvprobe.tier_scope`, `kvprobe.scope_contract` | Validate draft NFS identities and their configuration/request bindings | Scope validation is not full evidence assessment |
+| `kvprobe.tier_scope`, `kvprobe.scope_contract` | Validate evidence 0.4.0 NFS identities and their configuration/request bindings | Scope validation is not full evidence assessment |
 
 Capture writes artifacts to an empty directory outside the measured mount; replay reads retained
 originals without consulting live replay-host proc data. Hash checks protect consistency, not the
@@ -75,7 +75,7 @@ paths or process details and belong outside the public source tree.
 
 <a name="draft-configuration-contract"></a>
 
-## Unreleased configuration contract
+## Configuration contract
 
 The NFS provider is `nfs_mountstats`. Its arm has a `tier_identity` with opaque labels:
 

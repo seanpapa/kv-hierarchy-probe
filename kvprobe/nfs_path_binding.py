@@ -243,7 +243,7 @@ def capture_path_binding(
     Args:
         bundle_dir: Existing empty artifact directory outside visible NFS filesystems.
         serving_pid: Explicit observer-visible PID, selected by the operator.
-        configuration: Draft 0.4.0 parameters containing a named NFS arm.
+        configuration: Evidence 0.4.0 parameters containing a named NFS arm.
         arm_name: Arm whose actual tier_path is resolved in the selected PID's root.
         observer_mountpoint: Exact mountpoint whose NFS counter scope is observed.
 
