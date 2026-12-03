@@ -4,9 +4,6 @@ The public history of this repository starts at its first release. Development b
 in a private repository; the first entry summarizes what that work produced rather than reproducing
 its commit history. Data-contract versions are listed in [docs/VERSIONING.md](docs/VERSIONING.md).
 
-Version headings describe the contents prepared for each version. Publication is recorded by the
-corresponding Git tag and GitHub release; a heading alone does not mean a release has been published.
-
 ## 0.3.0 — 2026-12-04
 
 This minor version adds explicit NFS/RDMA reference evidence paths: 0.4.0 for Gate 1,
@@ -46,7 +43,7 @@ and the [contract registry](docs/VERSIONING.md).
 ### Changed
 
 - Legacy evidence with NFS service-scope declarations is now refused instead of silently judged as
-  block-device evidence. This is an incompatible input boundary, targeting the next minor release.
+  block-device evidence. This incompatible input boundary is why this version is a minor release.
   Schema-valid local examples keep their results. General NFS serving-stack support is not declared.
 
 ### Paired NFS comparison (limited controlled pilot)

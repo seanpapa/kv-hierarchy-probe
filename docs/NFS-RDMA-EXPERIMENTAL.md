@@ -75,7 +75,7 @@ paths or process details and belong outside the public source tree.
 
 <a name="draft-configuration-contract"></a>
 
-## Unreleased configuration contract
+## Configuration contract
 
 The NFS provider is `nfs_mountstats`. Its arm has a `tier_identity` with opaque labels:
 

@@ -57,9 +57,8 @@ request evidence.
 
 ## Recently completed on main
 
-**Release** names the first package version including each row; `unreleased` marks changes not
-assigned to a version. Version assignment alone does not mean a tag or GitHub release has been
-published. Details are in the [CHANGELOG](../CHANGELOG.md).
+**Release** names the first release that ships each row; `unreleased` means merged on main but not
+in a release yet. Details are in the [CHANGELOG](../CHANGELOG.md).
 
 | Change | What improved | Merged in | Release |
 |---|---|---|---|

@@ -118,8 +118,7 @@ absent line costs a reader nothing; a stale one costs them trust in every other 
 
 ## Current status — 2026-12-04
 
-- Package 0.3.0 includes the explicit NFS reference, paired and admission evidence paths.
-  A version heading describes prepared contents; publication requires its Git tag and GitHub release.
+- Release 0.3.0 includes the explicit NFS reference, paired and admission evidence paths.
 - The hardware-verified five-gate reference uses local NVMe. The
   [README scope table](../README.md#scope--what-is-verified-today) distinguishes the verified
   local paths from the limited NFS/RDMA checkpoints. Known limits and planned work are

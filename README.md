@@ -208,8 +208,11 @@ one. See [Profiles and version direction](docs/PROFILES.md).
 
 ## Project status
 
-**Latest release: `v0.2.1` (2026-11-26)**, which lets a host without GDS produce Gate 5 on the
-POSIX arm, adds host preparation to the runbook and fixes its image check; `v0.2.0` (2026-11-19)
+**Latest release: `v0.3.0` (2026-12-04)**, which adds explicit NFS/RDMA evidence paths for Gate 1,
+paired Gates 1–2 and admission Gates 1–3 (limited checkpoints whose overall result stays `PARTIAL`)
+and refuses legacy evidence that mixes NFS service scope with block-device identity; `v0.2.1`
+(2026-11-26) let a host without GDS produce Gate 5 on the POSIX arm, added host preparation to the
+runbook and fixed its image check; `v0.2.0` (2026-11-19)
 tightened the Gate 3 and Gate 4 pass conditions, `v0.1.1` (2026-11-15) added `tier-check`, and the
 first public release was `v0.1.0` (2026-11-13). The portable CLI, normalized evidence contract, five-gate
 assessment, geometry tools, and one reference implementation are available; the tags are listed

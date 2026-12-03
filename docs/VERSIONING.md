@@ -57,9 +57,9 @@ and **V2** name a claim scope, not a number in any file; see [PROFILES.md](PROFI
 
 ## History
 
-The registry describes this checkout. Version headings describe prepared contents; only a
-published tag and GitHub release establish publication. Package and data-contract versions
-change independently. The [changelog](../CHANGELOG.md) describes the user-visible changes.
+The registry above is the current state of `main`. Each release below lists the contract versions it
+ships; a package release does not reset them. The [changelog](../CHANGELOG.md) describes what changed
+for a user.
 
 ### 0.3.0 — 2026-12-04
 
