@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from hashlib import sha256
 from pathlib import Path
+from typing import Any
 
 # Local
 from nfs_admission_fixtures import campaign
@@ -123,6 +124,66 @@ def update_later_write_counter(
                 line = " ".join(words)
             lines.append(line)
         path.write_text("\n".join(lines) + "\n")
+    refresh(root)
+
+
+#: Mock snapshot order: the three store windows, then the reuse capture.
+SNAPSHOT_ORDER: tuple[str, ...] = (
+    "store-quiet-before-write-before",
+    "store-quiet-before-write-after",
+    "store-1-write-before",
+    "store-1-write-after",
+    "store-quiet-after-write-before",
+    "store-quiet-after-write-after",
+    "serving",
+)
+
+
+def raise_counter_from(
+    root: Path, start: str, row: str, index: int, delta: int = 1
+) -> None:
+    """Add to one mock cumulative counter from a snapshot onward and reseal.
+
+    Args:
+        root: Synthetic campaign root.
+        start: First entry of ``SNAPSHOT_ORDER`` that carries the increase; all
+            later snapshots carry it too, so only the interval ending at
+            ``start`` shows activity.
+        row: Mountstats row label, such as ``"WRITE:"``, ``"READ:"`` or ``"bytes:"``.
+        index: Zero-based counter position within that row.
+        delta: Amount added to the counter.
+    """
+    candidate = root / "pairs/pair-1/candidate/client"
+    for stage in SNAPSHOT_ORDER[SNAPSHOT_ORDER.index(start) :]:
+        paths = (
+            sorted((candidate / "serving").glob("*.mountstats.txt"))
+            if stage == "serving"
+            else [candidate / "admission-write" / f"{stage}.mountstats.txt"]
+        )
+        for path in paths:
+            lines = []
+            for line in path.read_text().splitlines():
+                words = line.split()
+                if words[:1] == [row]:
+                    words[1 + index] = str(int(words[1 + index]) + delta)
+                    line = " " + " ".join(words)
+                lines.append(line)
+            path.write_text("\n".join(lines) + "\n")
+    refresh(root)
+
+
+def edit_candidate_json(root: Path, name: str, changes: dict[str, Any]) -> None:
+    """Update top-level fields of one mock candidate original and reseal.
+
+    Args:
+        root: Synthetic campaign root.
+        name: Path relative to the candidate client directory.
+        changes: Fields to replace.
+    """
+    path = root / "pairs/pair-1/candidate/client" / name
+    value = json.loads(path.read_text())
+    value.update(changes)
+    path.write_text(json.dumps(value))
     refresh(root)
 
 
@@ -378,6 +439,94 @@ class AdmissionContractTests(unittest.TestCase):
         self.assertEqual(
             result["nfs_admissions"][0]["reason_code"], "store_payload_mismatch"
         )
+
+    def assert_admission(self, status: str, reason: str) -> None:
+        """Assess the current mock campaign and check the single entry's G3 decision."""
+        result = assess_evidence(self.document())
+        self.assertEqual(result["gates"][0]["status"], "PASS")
+        self.assertEqual(result["gates"][2]["status"], status)
+        self.assertEqual(result["gates"][2]["result"], "INDETERMINATE")
+        self.assertEqual(result["nfs_admissions"][0]["reason_code"], reason)
+
+    def test_activity_in_a_store_quiet_control_is_unproven(self) -> None:
+        """A WRITE inside the quiet control before the store is not store cost."""
+        raise_counter_from(self.root, "store-quiet-before-write-after", "WRITE:", 0)
+        self.assert_admission("UNPROVEN", "store_quiet_or_gap_activity")
+
+    def test_write_between_store_and_reuse_is_unproven(self) -> None:
+        """A WRITE after the store controls and before reuse leaves readiness open."""
+        raise_counter_from(self.root, "serving", "WRITE:", 0)
+        self.assert_admission("UNPROVEN", "late_store_write_activity")
+
+    def test_read_during_store_is_mixed_activity(self) -> None:
+        """A READ inside the store bracket cannot be attributed to the store."""
+        raise_counter_from(self.root, "store-1-write-after", "READ:", 0)
+        self.assert_admission("UNPROVEN", "store_mixed_read_activity")
+
+    def test_store_mount_without_nosharecache_is_invalid(self) -> None:
+        """A store control on a differently scoped mount breaks the shared scope."""
+        path = (
+            self.root
+            / "pairs/pair-1/candidate/client/admission-write"
+            / "store-quiet-before-write-before.mountstats.txt"
+        )
+        path.write_text(path.read_text().replace(",nosharecache", ""))
+        refresh(self.root)
+        self.assert_admission("INVALID", "store_scope_changed")
+
+    def test_completion_for_another_key_is_invalid(self) -> None:
+        """A completion callback for a different key does not bind the submitted entry."""
+        edit_candidate_json(
+            self.root, "io/completion-0001.json", {"callback_key": "another-key"}
+        )
+        self.assert_admission("INVALID", "store_completion_binding_mismatch")
+
+    def test_store_runtime_saving_decode_cache_is_unproven(self) -> None:
+        """Only the reviewed store runtime (no decode save, no async load) qualifies."""
+        path = self.root / "pairs/pair-1/candidate/client/actual-runtime.json"
+        runtime = json.loads(path.read_text())
+        runtime["lmcache"]["save_decode_cache"] = True
+        path.write_text(json.dumps(runtime))
+        refresh(self.root)
+        self.assert_admission("UNPROVEN", "store_runtime_not_qualified")
+
+    def test_store_output_differing_from_its_recompute_fails(self) -> None:
+        """The store request must reproduce the cache-off S output to count."""
+        edit_candidate_json(self.root, "store.json", {"output_token_ids": [56, 99]})
+        path = self.root / "pairs/pair-1/candidate/client/store-first-output-timing.json"
+        timing = json.loads(path.read_text())
+        timing["events"][-1]["token_ids"] = [56, 99]
+        path.write_text(json.dumps(timing))
+        refresh(self.root)
+        self.assert_admission("FAIL", "incorrect_store_output")
+
+    def test_store_path_or_file_tamper_never_passes(self) -> None:
+        """A write to another path or a changed stored file cannot pass G1 or G3."""
+        client = self.root / "pairs/pair-1/candidate/client"
+
+        def other_path() -> None:
+            edit_candidate_json(self.root, "io/0001-call.json", {"path": "/tier/nfs/other.pt"})
+
+        def changed_file() -> None:
+            path = client / "io/before-request-file.bin"
+            data = bytearray(path.read_bytes())
+            data[0] ^= 0xFF
+            path.write_bytes(bytes(data))
+            listing = json.loads((client / "io/before-request-files.json").read_text())
+            listing["files"][0]["sha256"] = sha256(bytes(data)).hexdigest()
+            (client / "io/before-request-files.json").write_text(json.dumps(listing))
+            refresh(self.root)
+
+        original = {p: p.read_bytes() for p in client.rglob("*") if p.is_file()}
+        for change in (other_path, changed_file):
+            with self.subTest(change=change.__name__):
+                for path, data in original.items():
+                    path.write_bytes(data)
+                change()
+                result = assess_evidence(self.document())
+                self.assertNotEqual(result["gates"][0]["status"], "PASS")
+                self.assertNotEqual(result["gates"][2]["status"], "PASS")
+                self.assertEqual(result["gates"][2]["result"], "INDETERMINATE")
 
     def test_counter_reset_is_invalid_not_clamped(self) -> None:
         """A backwards cumulative counter cannot become a zero-cost sample."""

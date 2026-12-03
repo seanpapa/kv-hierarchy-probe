@@ -51,8 +51,8 @@ is valid; what the measurement found is a result, and a slow or unnecessary tier
   ([examples/README](examples/README.md)).
 - Describe a run on the maintainer's hardware plainly: what ran, what passed, and that its raw
   data is not published. Avoid disclaimer phrasing; `tests/test_docs_wording.py` lists the
-  retired forms and refuses them. This test-only check uses a Git checkout's tracked
-  public Markdown; private `docs/design` and untracked working notes are excluded.
+  retired forms and refuses them. It reads the Markdown files tracked by Git and is skipped
+  outside a Git checkout.
 - Python follows the existing code: type hints on every function, a docstring that matches what the
   function does, no runtime dependency in the portable core (`kvprobe/`).
 - A measurement script states every effect it has on the host

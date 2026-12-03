@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Each pattern applies to Git-tracked public Markdown, not local working notes.
+# Each pattern applies to the Markdown files tracked by Git in this repository.
 RETIRED_PHRASES: tuple[tuple[str, str], ...] = (
     (r"author-reported", "say who ran it: 'The maintainer has run ...'"),
     (r"\b(author|maintainer) reports\b", "state the run: 'The maintainer has run ...'"),
@@ -31,10 +31,12 @@ RETIRED_PHRASES: tuple[tuple[str, str], ...] = (
 EXCLUDED_PARTS: frozenset[str] = frozenset({"build", "dist", "node_modules", "venv"})
 
 
+class NotACheckout(ValueError):
+    """The directory is not the root of a Git checkout, so no tracked inventory exists."""
+
+
 def _is_published(relative: Path) -> bool:
-    """Exclude private design notes and non-documentation directories."""
-    if relative.parts[:2] == ("docs", "design"):
-        return False
+    """Exclude hidden, build-output and egg-info directories."""
     return not any(
         part.startswith(".") or part in EXCLUDED_PARTS or part.endswith(".egg-info")
         for part in relative.parts[:-1]
@@ -48,13 +50,14 @@ def published_markdown(root: Path) -> list[Path]:
         root: Repository root of a Git checkout, including a linked worktree.
 
     Returns:
-        Sorted paths tracked in the index, excluding private docs/design, hidden
-        or generated directories, symlinks and deleted files. Untracked notes
-        are never inspected. NUL-delimited Git output preserves spaced names.
+        Sorted paths tracked in the index, excluding hidden or generated
+        directories, symlinks and deleted files. Untracked files are never
+        inspected. NUL-delimited Git output preserves spaced names.
 
     Raises:
-        ValueError: Git is unavailable, inventory fails, or root is not the
-            checkout root. The test never silently passes without an inventory.
+        NotACheckout: Git is unavailable or root is not a checkout root, as in
+            a source archive or a copy inside another repository.
+        ValueError: The checkout exists but its inventory cannot be listed.
         OSError: The supplied root cannot be resolved.
 
     Notes:
@@ -67,8 +70,11 @@ def published_markdown(root: Path) -> list[Path]:
             check=True,
             capture_output=True,
         )
-        if Path(os.fsdecode(top.stdout).strip()).resolve() != root:
-            raise ValueError("wording check requires the Git checkout root")
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise NotACheckout("wording check requires a Git checkout") from exc
+    if Path(os.fsdecode(top.stdout).strip()).resolve() != root:
+        raise NotACheckout("wording check requires the Git checkout root")
+    try:
         tracked = subprocess.run(
             [
                 "git",
@@ -85,7 +91,7 @@ def published_markdown(root: Path) -> list[Path]:
             capture_output=True,
         )
     except (OSError, subprocess.CalledProcessError) as exc:
-        raise ValueError("wording check requires a readable Git checkout") from exc
+        raise ValueError("wording check cannot list tracked Markdown") from exc
     result = []
     for name in tracked.stdout.split(b"\0"):
         if not name:
@@ -161,8 +167,17 @@ class DocsWordingTest(unittest.TestCase):
     """Published docs describe the maintainer's runs plainly."""
 
     def test_no_retired_disclaimer_phrasing(self) -> None:
-        """Check the public inventory, with no untracked/private side inputs."""
-        self.assertEqual(find_retired_phrases(published_markdown(ROOT)), [])
+        """Check the tracked Markdown inventory; skip in a source archive.
+
+        A source archive or a copy inside another repository has no tracked
+        inventory of its own. The check is skipped there, visibly, instead of
+        scanning files Git does not publish.
+        """
+        try:
+            paths = published_markdown(ROOT)
+        except NotACheckout as exc:
+            self.skipTest(str(exc))
+        self.assertEqual(find_retired_phrases(paths), [])
 
     def test_patterns_catch_the_retired_forms(self) -> None:
         """Each retired form is still recognised, so the guard cannot silently lapse."""
@@ -191,10 +206,10 @@ class DocsWordingTest(unittest.TestCase):
         ]
         self.assertFalse(any(regex.search(plain) for regex in compiled))
 
-    def test_inventory_ignores_private_and_untracked_but_detects_public_phrases(
+    def test_inventory_ignores_generated_and_untracked_but_detects_tracked_phrases(
         self,
     ) -> None:
-        """A tracked public violation still fails; private/local notes stay outside."""
+        """A tracked violation still fails; generated, hidden and untracked files stay outside."""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp).resolve()
             tracked_fixture(
@@ -202,7 +217,6 @@ class DocsWordingTest(unittest.TestCase):
                 {
                     "README.md": "Plain published text.\n",
                     "docs/guide.md": "The maintainer reports one campaign.\n",
-                    "docs/design/private-note.md": "It cannot be verified from this checkout.\n",
                     "build/generated.md": "Author-reported generated text.\n",
                     ".hidden/note.md": "Author-reported hidden text.\n",
                 },
@@ -253,15 +267,15 @@ class DocsWordingTest(unittest.TestCase):
             self.assertTrue(findings[0].startswith("docs/topic with spaces.md:1:"))
 
     def test_inventory_requires_its_own_checkout_root(self) -> None:
-        """Missing inventory or an enclosing repository cannot become a clean pass."""
+        """A missing inventory or an enclosing repository is reported, never a clean pass."""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp).resolve()
-            with self.assertRaisesRegex(ValueError, "Git checkout"):
+            with self.assertRaisesRegex(NotACheckout, "Git checkout"):
                 published_markdown(root)
             tracked_fixture(root, {"README.md": "Plain text.\n"})
             nested = root / "nested"
             nested.mkdir()
-            with self.assertRaisesRegex(ValueError, "checkout root"):
+            with self.assertRaisesRegex(NotACheckout, "checkout root"):
                 published_markdown(nested)
 
 
