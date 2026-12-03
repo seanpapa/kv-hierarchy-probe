@@ -54,7 +54,7 @@ Mount-scoped intervals are not request-ID hardware traces.
 | `kvprobe.nfs_ingest` | Normalize the explicit trusted reference format into NFS Gate 1-only evidence | Default ingest remains legacy; no live access or output overwrite |
 | `kvprobe.nfs_qualification` | Recompute source-build identity, recognize raw-layout AST shapes, compare physical originals and bound namespace facts | Unknown source/layout stays unqualified; hashes are not execution authentication |
 | `kvprobe.nfs_policy` | Classify typed NFS request observations | No stack-exit condition; missing, contradicted and invalid facts remain distinct |
-| `kvprobe.tier_scope`, `kvprobe.scope_contract` | Validate draft NFS identities and their configuration/request bindings | Scope validation is not full evidence assessment |
+| `kvprobe.tier_scope`, `kvprobe.scope_contract` | Validate evidence 0.4.0 NFS identities and their configuration/request bindings | Scope validation is not full evidence assessment |
 
 Capture writes artifacts to an empty directory outside the measured mount; replay reads retained
 originals without consulting live replay-host proc data. Hash checks protect consistency, not the

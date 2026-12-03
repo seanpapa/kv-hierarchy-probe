@@ -119,7 +119,7 @@ and the [contract registry](docs/VERSIONING.md).
 - Experimental tiny reference-client replay cross-checks original input/output, an independent
   recompute baseline, model/package/source digests, process lifetime and four KV byte originals.
   NFS candidates also join callback timing/bytes and bracketing process/path receipts. These are
-  consistency observations; source/runtime/isolation originals are required by the explicit reference adapter. Explicit draft 0.4.0 permits zero upper-tier reusable capacity; legacy 0.3.x does not.
+  consistency observations; source/runtime/isolation originals are required by the explicit reference adapter. Explicit evidence 0.4.0 permits zero upper-tier reusable capacity; legacy 0.3.x does not.
 
 - Experimental read-only process/path binding captures PID/start-time, cmdline, namespace and
   kernel-resolved FD mount/device metadata. Replay distinguishes a shared NFS counter filesystem,
@@ -132,7 +132,7 @@ and the [contract registry](docs/VERSIONING.md).
   output comparisons and phase/gap deltas, while withholding serving verification pending client,
   baseline and isolation qualification. The explicit reference adapter performs a separate normalized assessment.
 
-- Draft evidence 0.4.0 scope schema and explicit version-aware configuration fingerprint/binding
+- Experimental evidence 0.4.0 scope schema and explicit version-aware configuration fingerprint/binding
   APIs distinguish NFS service/export/client identity from a device filter. The explicit reference adapter and report branch use the new contract; legacy CLI defaults remain unchanged.
 
 - Experimental raw NFS/RDMA capture and replay APIs retain per-snapshot namespace and clock-domain

@@ -166,7 +166,7 @@ def validate_configuration(
 
     cache = _object(parameters, "cache")
     _exact_keys(cache, {"upper_tier_capacity_bytes"}, "cache")
-    # Explicit draft 0.4.0 can describe a controlled run with upper-tier reuse
+    # Explicit evidence 0.4.0 can describe a controlled run with upper-tier reuse
     # disabled. Legacy 0.3.x keeps its existing strictly-positive contract.
     _integer(cache, "upper_tier_capacity_bytes", positive=evidence_version != "0.4.0")
 
