@@ -41,6 +41,30 @@ _METHODS = {
 }
 
 
+# The supported store layout is the tiny reference only
+# (docs/NFS-ADMISSION-EXPERIMENTAL.md): one serial TP=1 entry whose single
+# 32-token chunk is stored and reused through direct I/O. Widening that scope
+# means revisiting every constant below together.
+
+#: Bytes of the reference entry's one KV chunk: remote payload, file, write
+#: buffer and both physical store copies.
+_REFERENCE_CHUNK_BYTES = 8192
+
+#: Store prompt S: the 32 cacheable reference tokens plus a distinct final token.
+_REFERENCE_STORE_INPUT: dict[str, list[int]] = {
+    "prompt_token_ids": [*range(10, 42), 51]
+}
+
+#: Block size of the cache-off store recompute runtime.
+_REFERENCE_BLOCK_SIZE = 16
+
+#: Retained physical store copies (GPU, then CPU) of tokens 0-32, first save.
+_REFERENCE_STORE_COPIES: tuple[str, str] = (
+    "proof/store_gpu-0-32-call1.bin",
+    "proof/store_cpu-0-32-call1.bin",
+)
+
+
 def _canonical(value: Any) -> bytes:
     return json.dumps(
         value, sort_keys=True, separators=(",", ":"), allow_nan=False
@@ -450,6 +474,13 @@ def _files(value: Any, hashes: set[str]) -> dict[str, dict[str, Any]]:
     return value
 
 
+def _original(files: dict[str, Any], name: str) -> dict[str, Any]:
+    """Return one original descriptor; an absent name is unavailable evidence."""
+    if name not in files:
+        raise FileNotFoundError(name)
+    return files[name]
+
+
 def _text(files: dict[str, Any], name: str) -> str:
     if name not in files:
         raise FileNotFoundError(name)
@@ -510,7 +541,7 @@ def _baseline(files: dict[str, Any], timing_plan: dict[str, Any]) -> dict[str, A
     return {
         "profile": profile,
         "clock_domain": {k: frozen[k] for k in ("boot_id", "time_namespace")},
-        "helper_sha256": files["first_output_timing.py.source"]["sha256"],
+        "helper_sha256": _original(files, "first_output_timing.py.source")["sha256"],
         "timing": _json(files, "first-output-timing.json"),
         "warmups": [
             _json(files, f"warmup-{i:04d}.json")
@@ -540,7 +571,8 @@ def _inventory(
     if (
         receipt.get("clock") != "CLOCK_MONOTONIC"
         or receipt.get("phase") != label
-        or receipt.get("gpu_original_sha256") != files[label + ".gpu.json"]["sha256"]
+        or receipt.get("gpu_original_sha256")
+        != _original(files, label + ".gpu.json")["sha256"]
     ):
         raise NfsAdmissionError("inventory clock, label or original hash mismatch")
     rows = [
@@ -718,7 +750,7 @@ def _store_result(
     g1_snap = _snapshot(files, manifest["phases"]["quiet_before"]["before"], "serving/")
     read_ref = g1_snap["raw"]["mountinfo"]
     read_name = "serving/" + read_ref["path"]
-    if files[read_name]["sha256"] != read_ref["sha256"]:
+    if _original(files, read_name)["sha256"] != read_ref["sha256"]:
         raise NfsAdmissionError("reuse mountinfo reference mismatch")
     read_identity = parse_mountinfo(_text(files, read_name), g1_snap["mountpoint"])
     for label, window in zip(
@@ -806,7 +838,7 @@ def _store_result(
         return "FAIL", "no_remote_store_payload"
     if delta["write_rpc_operations"] == 0:
         return "INVALID", "store_payload_without_write_rpc"
-    if delta["server_write_payload_bytes"] != 8192:
+    if delta["server_write_payload_bytes"] != _REFERENCE_CHUNK_BYTES:
         return "FAIL", "store_payload_mismatch"
     raw = request["raw"]
     if (
@@ -864,7 +896,7 @@ def _store_result(
     ):
         raise NfsAdmissionError("store submission/write/callback ordering mismatch")
     if (
-        write.get("requested_bytes") != 8192
+        write.get("requested_bytes") != _REFERENCE_CHUNK_BYTES
         or write.get("phase") != "store"
         or write.get("offset") != 0
     ):
@@ -898,7 +930,7 @@ def _store_result(
         return "UNPROVEN", "store_source_unavailable"
     source_ref = sources[0][1]
     source_name = "io/" + source_ref["path"]
-    if files[source_name]["sha256"] != source_ref["sha256"] or _digest(
+    if _original(files, source_name)["sha256"] != source_ref["sha256"] or _digest(
         inventory
     ) != frozen.get("io_implementation_sha256"):
         raise NfsAdmissionError("loaded backend source identity mismatch")
@@ -908,7 +940,7 @@ def _store_result(
     if len(snap["files"]) != 1:
         return "UNPROVEN", "store_file_original_unavailable"
     file = snap["files"][0]
-    if file["path"] != expected_path or file["bytes"] != 8192:
+    if file["path"] != expected_path or file["bytes"] != _REFERENCE_CHUNK_BYTES:
         return "FAIL", "store_file_mismatch"
     write_names = [
         name
@@ -917,17 +949,17 @@ def _store_result(
         and _json(files, name)["operation"] == "write"
     ]
     originals = [
-        files[name]
+        _original(files, name)
         for name in (
             "io/" + file["artifact"],
             write_names[0].replace("-call.json", "-write-buffer.bin"),
-            "proof/store_gpu-0-32-call1.bin",
-            "proof/store_cpu-0-32-call1.bin",
+            *_REFERENCE_STORE_COPIES,
         )
     ]
     if (
         any(
-            x["bytes"] != 8192 or x["sha256"] != originals[0]["sha256"]
+            x["bytes"] != _REFERENCE_CHUNK_BYTES
+            or x["sha256"] != originals[0]["sha256"]
             for x in originals
         )
         or file["sha256"] != originals[0]["sha256"]
@@ -1077,7 +1109,7 @@ def assess_nfs_admission(
                     or runtime_s.get("kv_connector") is not None
                     or runtime_s.get("lmcache") is not None
                     or runtime_s.get("tensor_parallel_size") != 1
-                    or runtime_s.get("block_size") != 16
+                    or runtime_s.get("block_size") != _REFERENCE_BLOCK_SIZE
                     or runtime_s.get("kv_cache_dtype") != "auto"
                 ):
                     raise NfsAdmissionError("store recompute runtime is not cache-off")
@@ -1117,7 +1149,7 @@ def assess_nfs_admission(
                             "required admission source inventory unavailable"
                         )
                     for name, digest in helper_sources.items():
-                        if originals[name + ".source"]["sha256"] != digest:
+                        if _original(originals, name + ".source")["sha256"] != digest:
                             raise NfsAdmissionError("admission helper source mismatch")
                 if (
                     not nf.get("admission_sources")
@@ -1126,11 +1158,11 @@ def assess_nfs_admission(
                 ):
                     raise NfsAdmissionError("store/recompute helper sources differ")
                 for name, ref in store_base.items():
-                    if files["store-baseline/" + name] != ref:
+                    if _original(files, "store-baseline/" + name) != ref:
                         raise NfsAdmissionError(
                             "separate/copied store baseline differs"
                         )
-                expected_input = {"prompt_token_ids": list(range(10, 42)) + [51]}
+                expected_input = copy.deepcopy(_REFERENCE_STORE_INPUT)
                 if (
                     base_arm["request"]["input"] != expected_input
                     or _decode(_text(store_base, "input.bin")) != expected_input
@@ -1236,8 +1268,12 @@ def assess_nfs_admission(
                         ],
                         "outcome": "target_tier",
                     }
-            except (FileNotFoundError, KeyError):
+            except FileNotFoundError:
                 status, reason = "UNPROVEN", "required_admission_original_unavailable"
+            except KeyError as exc:
+                raise NfsAdmissionError(
+                    "malformed admission original: missing field " + str(exc)
+                ) from exc
         outcomes.append(
             {"entry_id": row["entry_id"], "status": status, "reason_code": reason}
         )

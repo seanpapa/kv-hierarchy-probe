@@ -21,7 +21,8 @@ assessments; the separate 0.5.0 paired path adds narrowly qualified G1+G2 compar
 - Store completion qualifies only from the reviewed save method's exact source shape,
   including its NVTX/inference-mode decorators; altered decorators or bodies stay
   unqualified. Snapshots with recorded capture/context failures, including empty failure
-  markers, and unsupported snapshot/proc-reference fields are refused. See [VERSIONING](docs/VERSIONING.md).
+  markers, and unsupported snapshot/proc-reference fields are refused. An absent original keeps
+  its attempt unproven; a present original missing a contract field is refused. See [VERSIONING](docs/VERSIONING.md).
 - Four synthetic report examples demonstrate economical, not-economical, missing-attempt
   and unknown-completion outcomes without a GPU. They are mock fixtures, not measured captures.
 - The maintainer has run one three-entry admission campaign on their own hardware: Gates 1–3

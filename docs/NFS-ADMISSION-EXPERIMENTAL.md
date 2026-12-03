@@ -48,7 +48,9 @@ validity, not a speedup. For each qualified target-tier attempt, admission cost 
 `max(0, store_S - recompute_S)` and saving is `recompute_R - reuse_R`. Repayment is
 the all-attempt mean cost divided by mean saving, only for positive mean saving.
 The ex-ante expected-reuse input determines the economic finding; pilot count does
-not substitute for it. Missing/unknown observations withhold that finding.
+not substitute for it. Missing/unknown observations withhold that finding: an absent
+original keeps its attempt UNPROVEN, while a present original that lacks a contract
+field is refused (report exit 2).
 
 The current producer qualifies one direct-I/O chunk in a trusted serial BF16 TP=1
 tiny reference. Non-target/fallback routes remain UNPROVEN; zero remote bytes alone

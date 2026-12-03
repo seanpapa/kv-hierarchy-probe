@@ -68,8 +68,10 @@ and **V2** name a claim scope, not a number in any file; see [PROFILES.md](PROFI
   only the reviewed save method's exact shape, including its NVTX and zero-argument
   `torch.inference_mode()` decorators. WRITE snapshots carrying `capture_error` or
   `context_after`, even with null values, or unsupported snapshot/proc-reference fields
-  are refused with exit 2. A valid unfavorable measurement can pass G3 with
-  NOT_ECONOMICAL. Unknown non-target routes remain unproven.
+  are refused with exit 2. An original absent from the retained inventory keeps its
+  attempt unproven; a present original that lacks a contract field is refused with exit 2.
+  A valid unfavorable measurement can pass G3 with NOT_ECONOMICAL. Unknown non-target
+  routes remain unproven.
 - G4/5 remain unsupported for the admission envelope, so even G1–G3 PASS is overall PARTIAL:
   performance claims and numeric metrics stay withheld. Examples/CPU fixtures are synthetic.
   The maintainer's three-entry admission run is described in [EVIDENCE](EVIDENCE.md). See

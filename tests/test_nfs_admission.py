@@ -4,6 +4,7 @@
 # Standard
 import copy
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -527,6 +528,39 @@ class AdmissionContractTests(unittest.TestCase):
                 self.assertNotEqual(result["gates"][0]["status"], "PASS")
                 self.assertNotEqual(result["gates"][2]["status"], "PASS")
                 self.assertEqual(result["gates"][2]["result"], "INDETERMINATE")
+
+    def test_original_missing_from_the_inventory_is_unavailable(self) -> None:
+        """An absent original withholds G3 as unavailable evidence, never as malformed."""
+        for role, name in (
+            ("candidate", "proof/store_cpu-0-32-call1.bin"),
+            ("store_baseline", "first_output_timing.py.source"),
+        ):
+            with self.subTest(role=role, name=name):
+                document = self.document()
+                del document["attempts"][0]["originals"][role][name]
+                result = assess_evidence(document)
+                self.assertEqual(result["gates"][0]["status"], "PASS")
+                self.assertEqual(result["gates"][2]["status"], "UNPROVEN")
+                self.assertEqual(result["gates"][2]["result"], "INDETERMINATE")
+                self.assertEqual(
+                    result["nfs_admissions"][0]["reason_code"],
+                    "required_admission_original_unavailable",
+                )
+
+    def test_malformed_store_baseline_original_is_refused(self) -> None:
+        """A present original that lacks a contract field is refused, not unavailable."""
+        pair = self.root / "pairs/pair-1"
+        client = pair / "store-baseline/client"
+        frozen = json.loads((client / "frozen.json").read_text())
+        del frozen["pid"]
+        (client / "frozen.json").write_text(json.dumps(frozen))
+        seal(client)
+        copied = pair / "candidate/client/store-baseline"
+        shutil.rmtree(copied)
+        shutil.copytree(client, copied)
+        refresh(self.root)
+        with self.assertRaisesRegex(EvidenceError, "malformed admission original"):
+            self.document()
 
     def test_counter_reset_is_invalid_not_clamped(self) -> None:
         """A backwards cumulative counter cannot become a zero-cost sample."""
