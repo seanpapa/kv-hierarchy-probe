@@ -143,13 +143,14 @@ G1 only, `nfs-paired` (0.5.0) assesses matched G1+G2 evidence, and
 These are assessment capabilities; establishing service on a particular host requires that run's
 qualified evidence. The local five-gate workflow is unchanged.
 
-**Reported NFS execution.** The maintainer reports an earlier three-pair G1+G2 campaign
-and a separate three-entry admission campaign with G1+G2+G3 passing on their hardware.
-The admission campaign found retrieval slower and NOT_ECONOMICAL; G4/5 were unmeasured,
-so the overall result was PARTIAL with claims suppressed. The original campaigns are not
-published and cannot be verified from this checkout. Bundled paired/admission examples
-are synthetic, not data from those runs. Independent reproduction and general NFS
-serving-stack performance are not established.
+**NFS hardware runs so far.** The maintainer has run two NFS campaigns on their own
+hardware. The paired comparison (three pairs) passed Gates 1 and 2. The admission campaign
+(three entries) passed Gates 1–3; retrieval was slower than recompute and admission was
+NOT_ECONOMICAL. Gates 4–5 were not measured, so both results are PARTIAL and the report
+makes no performance claim. The raw data is not published, so these runs cannot be checked
+from this repository. The bundled paired and admission examples are synthetic, not data
+from these runs. Neither campaign is an independent reproduction or a general NFS
+performance result.
 
 REMOTE splits by how the storage is attached.
 

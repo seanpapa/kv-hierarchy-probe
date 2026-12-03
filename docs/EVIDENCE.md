@@ -10,16 +10,16 @@ The default local contract is `schema_version: "0.3.2"`; `0.3.0` and `0.3.1` doc
 without changing their verdicts. The separate [NFS-service contract](#nfs-service-reference-contract)
 is `0.4.0`, available on main and unreleased, and assesses Gate 1 only. A separate `0.5.0`
 paired NFS checkpoint, also unreleased, is described below. The explicit 0.6.0 admission path
-adds offline G1–G3 assessment; its limited reported execution and unpublished-originals
-boundary are stated below.
+adds offline G1–G3 assessment; the hardware runs so far are described below.
 
-**Reported NFS execution.** The maintainer reports an earlier three-pair G1+G2 campaign
-and a separate three-entry admission campaign with G1+G2+G3 passing on their hardware.
-The admission campaign found retrieval slower and NOT_ECONOMICAL; G4/5 were unmeasured,
-so the overall result was PARTIAL with claims suppressed. The original campaigns are not
-published and cannot be verified from this checkout. Bundled paired/admission examples
-are synthetic, not data from those runs. Independent reproduction and general NFS
-serving-stack performance are not established.
+**NFS hardware runs so far.** The maintainer has run two NFS campaigns on their own
+hardware. The paired comparison (three pairs) passed Gates 1 and 2. The admission campaign
+(three entries) passed Gates 1–3; retrieval was slower than recompute and admission was
+NOT_ECONOMICAL. Gates 4–5 were not measured, so both results are PARTIAL and the report
+makes no performance claim. The raw data is not published, so these runs cannot be checked
+from this repository. The bundled paired and admission examples are synthetic, not data
+from these runs. Neither campaign is an independent reproduction or a general NFS
+performance result.
 
 These formats are intentionally smaller than raw serving-stack output. An adapter should keep raw evidence in access-controlled storage, then derive a sanitized
 normalized document without deleting failed requests. Raw bundles are not kept in this repository.

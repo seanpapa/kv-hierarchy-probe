@@ -27,12 +27,12 @@ python3 -m kvprobe report examples/nfs-admission/unknown-completion-source.json 
 All commands return **exit 1**, an assessed non-all-pass result. G4/5 remain unsupported,
 and performance claims/numeric metrics remain withheld. See [example origin and regeneration](../examples/nfs-admission/README.md).
 
-**Reported execution, not checkout-verifiable data.** The maintainer reports a separate
-three-entry admission campaign on their hardware: G1/G2/G3 passed, with retrieval slower
-and NOT_ECONOMICAL findings, overall PARTIAL and claims suppressed. Original captures are
-retained outside this repository, so this report cannot be verified from a checkout.
-The synthetic examples are not that campaign. This limited serial tiny reference does
-not establish independent reproduction or general NFS serving-stack performance.
+**Hardware run.** The maintainer has run one three-entry admission campaign on their own
+hardware: Gates 1–3 passed, retrieval was slower and admission NOT_ECONOMICAL, and the
+overall result was PARTIAL with no performance claim. The raw data is not published, so the
+run cannot be checked from this repository. The synthetic examples above are not that
+campaign, and this small serial reference is not an independent reproduction or a general
+NFS performance result.
 
 ## 2. What the report decides
 

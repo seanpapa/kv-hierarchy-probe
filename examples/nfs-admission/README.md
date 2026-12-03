@@ -5,7 +5,7 @@ These 0.6.0 documents come from mock raw fixtures, never measured or redacted ca
 Reporting them measures neither the host nor an NFS tier.
 
 Each complete example contains one fake entry. The missing example plans two entries
-but supplies only one. None represents the maintainer's reported three-entry campaign;
+but supplies only one. None represents the maintainer's three-entry hardware campaign;
 its originals are not published in this repository.
 
 ```bash

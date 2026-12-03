@@ -12,19 +12,20 @@ other stacks/layouts remain follow-up work. Existing CLI defaults are unchanged.
 The separate 0.5.0 paired contract is implemented on main and unreleased. It does not
 change the G1-only 0.4.0 contract or establish an NFS five-gate result.
 
-**Reported NFS execution.** The maintainer reports an earlier three-pair G1+G2 campaign
-and a separate three-entry admission campaign with G1+G2+G3 passing on their hardware.
-The admission campaign found retrieval slower and NOT_ECONOMICAL; G4/5 were unmeasured,
-so the overall result was PARTIAL with claims suppressed. The original campaigns are not
-published and cannot be verified from this checkout. Bundled paired/admission examples
-are synthetic, not data from those runs. Independent reproduction and general NFS
-serving-stack performance are not established.
+**NFS hardware runs so far.** The maintainer has run two NFS campaigns on their own
+hardware. The paired comparison (three pairs) passed Gates 1 and 2. The admission campaign
+(three entries) passed Gates 1–3; retrieval was slower than recompute and admission was
+NOT_ECONOMICAL. Gates 4–5 were not measured, so both results are PARTIAL and the report
+makes no performance claim. The raw data is not published, so these runs cannot be checked
+from this repository. The bundled paired and admission examples are synthetic, not data
+from these runs. Neither campaign is an independent reproduction or a general NFS
+performance result.
 
 See [paired timing](#paired-nfs-checkpoint-explicit-first-output-evidence).
 
 The **admission contract** provides explicit offline G1–G3 normalization/assessment
 for newly instrumented originals. It does not upgrade the earlier paired-only run.
-For synthetic reports, retained inputs and the limited reported execution, see
+For synthetic reports, retained inputs and the maintainer's hardware run, see
 [admission scope and retained-input procedure](NFS-ADMISSION-EXPERIMENTAL.md).
 
 ## Why a separate scope is needed

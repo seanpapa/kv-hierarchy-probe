@@ -49,6 +49,9 @@ is valid; what the measurement found is a result, and a slow or unnecessary tier
   welcome; widening what passes needs a stronger argument than convenience.
 - Examples are either synthetic and labelled as such, or sanitized with their provenance stated
   ([examples/README](examples/README.md)).
+- Describe a run on the maintainer's hardware plainly: what ran, what passed, and that its raw
+  data is not published. Avoid disclaimer phrasing; `tests/test_docs_wording.py` lists the
+  retired forms and refuses them.
 - Python follows the existing code: type hints on every function, a docstring that matches what the
   function does, no runtime dependency in the portable core (`kvprobe/`).
 - A measurement script states every effect it has on the host

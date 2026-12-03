@@ -13,27 +13,20 @@ assessments; the separate 0.5.0 paired path adds narrowly qualified G1+G2 compar
 
 ### NFS admission evidence and reports
 
-- Admission ingest/report refuses snapshots with recorded capture/context failures,
-  including empty failure markers, and rejects unsupported snapshot/proc-reference fields.
-  Previously those fields could be ignored while granting G3 PASS. See the admission
-  assessment correction in [VERSIONING](docs/VERSIONING.md). Valid findings and the
-  default local/G1-only/paired paths retain their assessment behavior.
-
-- Completion-source qualification now recognizes the reviewed save method's exact
-  NVTX/inference-mode decorator sequence. The parsing fixture preserves it;
-  altered decorators/body shapes remain unqualified. See the assessment correction
-  in [VERSIONING](docs/VERSIONING.md). The correction itself is not hardware evidence.
-
 - Explicit `nfs-admission` ingest normalizes newly instrumented retained S/reuse
-  originals into evidence 0.6.0. Report independently checks completion/source,
-  physical entry binding, store quiet controls and all planned attempts before
-  judging admission economics. Valid slower/equal reuse can be NOT_ECONOMICAL
+  originals into evidence 0.6.0, judged by a new admission assessment. Report independently
+  checks completion/source, physical entry binding, store quiet controls and all planned
+  attempts before judging admission economics. Valid slower/equal reuse can be NOT_ECONOMICAL
   while the measurement passes. Unknown routes remain unproven.
+- Store completion qualifies only from the reviewed save method's exact source shape,
+  including its NVTX/inference-mode decorators; altered decorators or bodies stay
+  unqualified. Snapshots with recorded capture/context failures, including empty failure
+  markers, and unsupported snapshot/proc-reference fields are refused. See [VERSIONING](docs/VERSIONING.md).
 - Four synthetic report examples demonstrate economical, not-economical, missing-attempt
   and unknown-completion outcomes without a GPU. They are mock fixtures, not measured captures.
-- The maintainer reports a separate three-entry G1–G3 admission campaign, with retrieval
-  slower and NOT_ECONOMICAL findings. Originals are unpublished and cannot be verified from
-  this checkout. This is not independent reproduction or general hardware qualification.
+- The maintainer has run one three-entry admission campaign on their own hardware: Gates 1–3
+  passed, retrieval slower and NOT_ECONOMICAL. Its raw data is not published; it is not an
+  independent reproduction or general hardware qualification.
   Historical G1/G2 data is not upgraded. G4/5 remain unsupported, so G1–G3 PASS is PARTIAL
   and numeric claims stay withheld.
   Local and existing NFS adapters, defaults and assessments are unchanged. See

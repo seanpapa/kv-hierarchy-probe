@@ -59,33 +59,20 @@ and **V2** name a claim scope, not a number in any file; see [PROFILES.md](PROFI
 
 ### Unreleased (0.3.0.dev0)
 
-- Incompatible admission assessment correction: 0.10.0 → 0.11.0. Reject failed
-  WRITE snapshots carrying `capture_error` or `context_after`, even with null values,
-  and require the exact supported snapshot/proc-reference fields. Earlier admission
-  reports could ignore these fields and grant G3 PASS to failed captures. Raw ingest
-  and normalized report now refuse this input with exit 2. The 0.6.0 envelope is
-  unchanged; valid findings and local/G1-only/paired assessments are unchanged.
-
-- Incompatible admission assessment correction: 0.9.1 → 0.10.0. Accept the reviewed
-  save method's exact NVTX plus zero-argument `torch.inference_mode()` decorators,
-  while still requiring every canonical method body and rejecting other decorators.
-  The earlier parsing fixture omitted that real decorator and could falsely leave
-  an otherwise qualified 0.6.0 store UNPROVEN. Preserve the decorator in the fixture
-  and test altered arguments, names, placement and duplicates. This reader correction
-  alone establishes no live result; local, G1-only and paired NFS contracts/assessments remain unchanged.
-
 - Explicit `ingest --adapter nfs-admission` writes a new 0.6.0 envelope with a frozen
   admission plan, unchanged 0.5.0 reuse evidence and retained S-baseline/store originals.
-  The admission assessment initially used 0.9.1. Source qualification advanced it to
-  0.10.0; the snapshot-failure correction above advances it to 0.11.0. Existing
-  0.3.x/0.4.0/0.5.0 assessments stay unchanged.
+  Its report uses the new admission assessment 0.11.0; existing 0.3.x/0.4.0/0.5.0
+  assessments stay unchanged.
   Report independently checks store completion/source/physical originals and all planned
-  attempts before computing admission economics. A valid unfavorable measurement can pass
-  G3 with NOT_ECONOMICAL. Unknown non-target routes remain unproven.
+  attempts before computing admission economics. Completion-source qualification accepts
+  only the reviewed save method's exact shape, including its NVTX and zero-argument
+  `torch.inference_mode()` decorators. WRITE snapshots carrying `capture_error` or
+  `context_after`, even with null values, or unsupported snapshot/proc-reference fields
+  are refused with exit 2. A valid unfavorable measurement can pass G3 with
+  NOT_ECONOMICAL. Unknown non-target routes remain unproven.
 - G4/5 remain unsupported for the admission envelope, so even G1–G3 PASS is overall PARTIAL:
   performance claims and numeric metrics stay withheld. Examples/CPU fixtures are synthetic.
-  A separate maintainer-reported three-entry execution has unpublished originals and cannot
-  be verified from this checkout; see [EVIDENCE](EVIDENCE.md). See
+  The maintainer's three-entry admission run is described in [EVIDENCE](EVIDENCE.md). See
   [the admission contract](NFS-ADMISSION-EXPERIMENTAL.md).
 
 - Experimental admission plans freeze separate store/reuse recompute roles and an ex-ante

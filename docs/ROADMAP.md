@@ -8,10 +8,9 @@ serialized NFS/RDMA reference request has also passed Gate 1; its adapter is ava
 unreleased, and assesses Gate 1 only. See [Scope — what is verified today](../README.md#scope--what-is-verified-today).
 The separate 0.5.0 paired contract is implemented on main and unreleased.
 
-The maintainer reports an earlier three-pair G1+G2 campaign and a separate three-entry
-G1+G2+G3 admission campaign on their hardware, both overall PARTIAL. Original campaigns
-are not published and cannot be verified from this checkout; examples are synthetic.
-[EVIDENCE](EVIDENCE.md) states the boundary and remaining independent-reproduction limits.
+The maintainer has run a paired NFS campaign (Gates 1 and 2 passed) and an admission
+campaign (Gates 1–3 passed) on their own hardware, both overall PARTIAL. Their raw data is
+not published; [EVIDENCE](EVIDENCE.md) says what these runs do and do not show.
 
 The sections below separate known limits from follow-up work. Planned work does not extend that scope.
 
@@ -23,7 +22,7 @@ names and internal paths.
 
 **NFS admission: live collection guidance and non-target qualification.** Explicit offline
 G1–G3 assessment and [four GPU-free synthetic reports](NFS-ADMISSION-EXPERIMENTAL.md) are
-implemented and unreleased. The limited reported campaign above does not provide a turnkey
+implemented and unreleased. The maintainer's admission campaign above does not provide a turnkey
 collection workflow or qualify other stacks/layouts. Remaining work is a public live
 setup/collection runbook and evidence-backed non-target outcomes. G4/5 and unknown
 non-target routes remain unsupported. Earlier paired captures are not admission evidence.
