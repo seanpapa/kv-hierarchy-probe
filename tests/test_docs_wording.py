@@ -1,20 +1,26 @@
-"""Keep the published documentation's description of hardware runs in plain words."""
+# SPDX-License-Identifier: Apache-2.0
+"""Keep published documentation's description of hardware runs in plain words."""
 
 from __future__ import annotations
 
+# Standard
+import os
 import re
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Disclaimer phrasing that was replaced by plain statements of what ran, what
-# passed and that the raw data is not published. Each pattern is matched
-# case-insensitively against every published Markdown line.
+# Each pattern applies to Git-tracked public Markdown, not local working notes.
 RETIRED_PHRASES: tuple[tuple[str, str], ...] = (
     (r"author-reported", "say who ran it: 'The maintainer has run ...'"),
     (r"\b(author|maintainer) reports\b", "state the run: 'The maintainer has run ...'"),
-    (r"reported (execution|campaign|pilot)", "name the run: 'the maintainer's hardware run'"),
+    (
+        r"reported (execution|campaign|pilot)",
+        "name the run: 'the maintainer's hardware run'",
+    ),
     (
         r"(verifiable|verified|verify) from (this|a) checkout",
         "write 'cannot be checked from this repository'",
@@ -22,69 +28,141 @@ RETIRED_PHRASES: tuple[tuple[str, str], ...] = (
     (r"checkout-verifiab", "write 'cannot be checked from this repository'"),
 )
 
-# Local directories that are never published as documentation.
 EXCLUDED_PARTS: frozenset[str] = frozenset({"build", "dist", "node_modules", "venv"})
 
 
 def _is_published(relative: Path) -> bool:
-    """Tell whether a repository-relative Markdown path is published documentation.
-
-    Args:
-        relative: Path relative to the repository root.
-
-    Returns:
-        False for hidden directories (version control, virtual environments),
-        build output and egg-info directories; True otherwise.
-    """
-    directories = relative.parts[:-1]
+    """Exclude private design notes and non-documentation directories."""
+    if relative.parts[:2] == ("docs", "design"):
+        return False
     return not any(
         part.startswith(".") or part in EXCLUDED_PARTS or part.endswith(".egg-info")
-        for part in directories
+        for part in relative.parts[:-1]
     )
 
 
-def _published_markdown() -> list[Path]:
-    """List the Markdown files that ship with the repository.
-
-    Returns:
-        Markdown paths under the repository root that ``_is_published`` accepts, sorted.
-    """
-    return sorted(path for path in ROOT.rglob("*.md") if _is_published(path.relative_to(ROOT)))
-
-
-def find_retired_phrases(paths: list[Path]) -> list[str]:
-    """Find retired disclaimer phrasing in the given Markdown files.
+def published_markdown(root: Path) -> list[Path]:
+    """Select existing regular public Markdown files tracked by this checkout.
 
     Args:
-        paths: Markdown files to scan.
+        root: Repository root of a Git checkout, including a linked worktree.
 
     Returns:
-        One ``path:line: phrase -> suggestion`` entry per match, in file and line
-        order; empty when no retired phrase is present.
+        Sorted paths tracked in the index, excluding private docs/design, hidden
+        or generated directories, symlinks and deleted files. Untracked notes
+        are never inspected. NUL-delimited Git output preserves spaced names.
+
+    Raises:
+        ValueError: Git is unavailable, inventory fails, or root is not the
+            checkout root. The test never silently passes without an inventory.
+        OSError: The supplied root cannot be resolved.
+
+    Notes:
+        Git is used by this test helper only, not by the portable runtime CLI.
     """
-    compiled = [(re.compile(pattern, re.IGNORECASE), hint) for pattern, hint in RETIRED_PHRASES]
+    root = root.resolve(strict=True)
+    try:
+        top = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--show-toplevel"],
+            check=True,
+            capture_output=True,
+        )
+        if Path(os.fsdecode(top.stdout).strip()).resolve() != root:
+            raise ValueError("wording check requires the Git checkout root")
+        tracked = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(root),
+                "ls-files",
+                "--cached",
+                "--full-name",
+                "-z",
+                "--",
+                "*.md",
+            ],
+            check=True,
+            capture_output=True,
+        )
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise ValueError("wording check requires a readable Git checkout") from exc
+    result = []
+    for name in tracked.stdout.split(b"\0"):
+        if not name:
+            continue
+        relative = Path(os.fsdecode(name))
+        path = root / relative
+        if _is_published(relative) and path.is_file() and not path.is_symlink():
+            result.append(path)
+    return sorted(result)
+
+
+def find_retired_phrases(paths: list[Path], root: Path = ROOT) -> list[str]:
+    """Find retired phrasing in an explicit public Markdown inventory.
+
+    Args:
+        paths: Selected Markdown files to scan.
+        root: Repository root used for relative diagnostic paths.
+
+    Returns:
+        One path:line:phrase/suggestion entry per match, or an empty list.
+
+    Raises:
+        OSError: A selected document cannot be read.
+        UnicodeError: A document is not UTF-8.
+        ValueError: A supplied path is outside root.
+    """
+    root = root.resolve()
+    compiled = [
+        (re.compile(pattern, re.IGNORECASE), hint) for pattern, hint in RETIRED_PHRASES
+    ]
     findings: list[str] = []
     for path in paths:
-        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        for number, line in enumerate(
+            path.read_text(encoding="utf-8").splitlines(), start=1
+        ):
             for regex, hint in compiled:
                 match = regex.search(line)
                 if match:
-                    name = path.relative_to(ROOT).as_posix()
+                    name = path.relative_to(root).as_posix()
                     findings.append(f"{name}:{number}: '{match.group(0)}' -> {hint}")
     return findings
+
+
+def tracked_fixture(root: Path, documents: dict[str, str]) -> None:
+    """Create and index fabricated documents in a temporary Git checkout.
+
+    Args:
+        root: New temporary directory.
+        documents: Relative paths and fake Markdown contents to track.
+
+    Returns:
+        None. No commits, identity configuration or network access are used.
+
+    Raises:
+        OSError: Fixture files cannot be written or Git is unavailable.
+        subprocess.CalledProcessError: Git init/add fails.
+    """
+    subprocess.run(
+        ["git", "init", "--quiet", str(root)], check=True, capture_output=True
+    )
+    for name, text in documents.items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    subprocess.run(
+        ["git", "-C", str(root), "add", "--force", "--", *documents],
+        check=True,
+        capture_output=True,
+    )
 
 
 class DocsWordingTest(unittest.TestCase):
     """Published docs describe the maintainer's runs plainly."""
 
     def test_no_retired_disclaimer_phrasing(self) -> None:
-        """Hardware runs are stated plainly, not as disclaimers.
-
-        A run on the maintainer's hardware is described by what ran, what passed
-        and that its raw data is not published, so readers do not have to decode
-        legal-sounding qualifiers.
-        """
-        self.assertEqual(find_retired_phrases(_published_markdown()), [])
+        """Check the public inventory, with no untracked/private side inputs."""
+        self.assertEqual(find_retired_phrases(published_markdown(ROOT)), [])
 
     def test_patterns_catch_the_retired_forms(self) -> None:
         """Each retired form is still recognised, so the guard cannot silently lapse."""
@@ -95,7 +173,9 @@ class DocsWordingTest(unittest.TestCase):
             "It cannot be verified from this checkout.",
             "Reported execution, not checkout-verifiable data.",
         ]
-        compiled = [re.compile(pattern, re.IGNORECASE) for pattern, _ in RETIRED_PHRASES]
+        compiled = [
+            re.compile(pattern, re.IGNORECASE) for pattern, _ in RETIRED_PHRASES
+        ]
         for sample in samples:
             with self.subTest(sample=sample):
                 self.assertTrue(any(regex.search(sample) for regex in compiled))
@@ -106,8 +186,83 @@ class DocsWordingTest(unittest.TestCase):
             "The maintainer has run one campaign on their own hardware. The raw data is "
             "not published, so the run cannot be checked from this repository."
         )
-        compiled = [re.compile(pattern, re.IGNORECASE) for pattern, _ in RETIRED_PHRASES]
+        compiled = [
+            re.compile(pattern, re.IGNORECASE) for pattern, _ in RETIRED_PHRASES
+        ]
         self.assertFalse(any(regex.search(plain) for regex in compiled))
+
+    def test_inventory_ignores_private_and_untracked_but_detects_public_phrases(
+        self,
+    ) -> None:
+        """A tracked public violation still fails; private/local notes stay outside."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            tracked_fixture(
+                root,
+                {
+                    "README.md": "Plain published text.\n",
+                    "docs/guide.md": "The maintainer reports one campaign.\n",
+                    "docs/design/private-note.md": "It cannot be verified from this checkout.\n",
+                    "build/generated.md": "Author-reported generated text.\n",
+                    ".hidden/note.md": "Author-reported hidden text.\n",
+                },
+            )
+            for name in ("local-notes/review.md", "docs/local-draft.md"):
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("Author-reported untracked text.\n")
+            selected = published_markdown(root)
+            self.assertEqual(
+                [p.relative_to(root).as_posix() for p in selected],
+                ["README.md", "docs/guide.md"],
+            )
+            findings = find_retired_phrases(selected, root)
+            self.assertEqual(len(findings), 1)
+            self.assertTrue(findings[0].startswith("docs/guide.md:1:"))
+            (root / "docs/guide.md").write_text("Plain published text.\n")
+            self.assertEqual(find_retired_phrases(published_markdown(root), root), [])
+
+    def test_inventory_handles_spaced_names_deleted_files_and_symlinks(self) -> None:
+        """Tracked names are not split on spaces or followed outside the inventory."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            tracked_fixture(
+                root,
+                {
+                    "README.md": "Plain text.\n",
+                    "docs/topic with spaces.md": "The maintainer reports one campaign.\n",
+                    "docs/deleted.md": "Deleted file.\n",
+                },
+            )
+            (root / "docs/deleted.md").unlink()
+            target = root / "local-note.md"
+            target.write_text("Author-reported local text.\n")
+            (root / "docs/link.md").symlink_to(target)
+            subprocess.run(
+                ["git", "-C", str(root), "add", "--force", "--", "docs/link.md"],
+                check=True,
+                capture_output=True,
+            )
+            selected = published_markdown(root)
+            self.assertEqual(
+                [p.relative_to(root).as_posix() for p in selected],
+                ["README.md", "docs/topic with spaces.md"],
+            )
+            findings = find_retired_phrases(selected, root)
+            self.assertEqual(len(findings), 1)
+            self.assertTrue(findings[0].startswith("docs/topic with spaces.md:1:"))
+
+    def test_inventory_requires_its_own_checkout_root(self) -> None:
+        """Missing inventory or an enclosing repository cannot become a clean pass."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            with self.assertRaisesRegex(ValueError, "Git checkout"):
+                published_markdown(root)
+            tracked_fixture(root, {"README.md": "Plain text.\n"})
+            nested = root / "nested"
+            nested.mkdir()
+            with self.assertRaisesRegex(ValueError, "checkout root"):
+                published_markdown(nested)
 
 
 if __name__ == "__main__":
