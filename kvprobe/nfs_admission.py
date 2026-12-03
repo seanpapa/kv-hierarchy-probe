@@ -571,6 +571,24 @@ def _inventory(
 
 def _snapshot(files: dict[str, Any], reference: Any, prefix: str) -> dict[str, Any]:
     snap = _ref(files, reference, prefix)
+    if "capture_error" in snap or "context_after" in snap:
+        raise NfsAdmissionError("failed store snapshot cannot establish admission")
+    # Mirror the raw snapshot contract: failure/unknown metadata is not success.
+    # read_snapshot requires on-disk originals; this reader uses embedded text.
+    _exact(
+        snap,
+        {
+            "nfs_capture_version",
+            "kind",
+            "clock",
+            "clock_domain",
+            "mount_namespace",
+            "capture_interval_ns",
+            "mountpoint",
+            "raw",
+        },
+        "store snapshot",
+    )
     if (
         snap.get("nfs_capture_version") != "0.1.0-experimental"
         or snap.get("kind") != "nfs_snapshot"
@@ -579,8 +597,10 @@ def _snapshot(files: dict[str, Any], reference: Any, prefix: str) -> dict[str, A
         raise NfsAdmissionError("unsupported store snapshot")
     _bounds(snap["capture_interval_ns"])
     raw = snap["raw"]
+    _exact(raw, {"mountstats", "mountinfo"}, "store snapshot proc references")
     for name in ("mountstats", "mountinfo"):
         ref = raw[name]
+        _exact(ref, {"path", "sha256"}, "store snapshot proc reference")
         target = prefix + ref["path"]
         if target not in files:
             raise FileNotFoundError(target)
@@ -1242,7 +1262,7 @@ def assess_nfs_admission(
     statuses = [g["status"] for g in result["gates"][:3]]
     result.update(
         {
-            "assessment_version": "0.10.0",
+            "assessment_version": "0.11.0",
             "run_id": payload["run_id"],
             "overall": "PARTIAL"
             if all(x == "PASS" for x in statuses)

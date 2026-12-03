@@ -29,7 +29,7 @@ and **V2** name a claim scope, not a number in any file; see [PROFILES.md](PROFI
 |---|---|---|---|---|
 | `version` | `0.3.0.dev0` | — | The package | `pyproject.toml` |
 | `schema_version` | `0.3.2`, `0.4.0`, `0.5.0`, `0.6.0` | `0.3.0`, `0.3.1`, `0.3.2`, `0.4.0`, `0.5.0`, `0.6.0` | Legacy local evidence, NFS G1-only, paired NFS G1+G2, or explicit retained NFS G1+G2+G3 admission envelope | `kvprobe/ingest.py`, `kvprobe/report.py`, `kvprobe/scope_contract.py`, `kvprobe/nfs_timing.py`, `kvprobe/nfs_admission.py`, [EVIDENCE.md](EVIDENCE.md#versioned-contracts) |
-| `assessment_version` | `0.8.0` (existing paths), `0.9.0` (paired NFS), `0.10.0` (admission NFS) | — | The JSON that `report` emits | `kvprobe/report.py` (`ASSESSMENT_VERSION`), `kvprobe/nfs_timing.py`, `kvprobe/nfs_admission.py` |
+| `assessment_version` | `0.8.0` (existing paths), `0.9.0` (paired NFS), `0.11.0` (admission NFS) | — | The JSON that `report` emits | `kvprobe/report.py` (`ASSESSMENT_VERSION`), `kvprobe/nfs_timing.py`, `kvprobe/nfs_admission.py` |
 | `normalized_by.version` | `0.4.3`, `0.1.0-experimental` | — | Legacy context adapter / experimental NFS reference adapter | `kvprobe/ingest.py` (`ADAPTER_VERSION`), `kvprobe/nfs_ingest.py` (`NFS_ADAPTER_VERSION`) |
 | `manifest_version` | `0.2.1` | — | The `doctor` capability manifest | `kvprobe/doctor.py` |
 | `tier_check_version` | `0.2.1` | — | The `tier-check` result: read-only host conditions for a local PCIe NVMe run; each check records `required_for_ready`, and a required `SKIP` blocks readiness. Not Gate 1 evidence | `kvprobe/tier_check.py`, `schemas/tier-check-v0.2.1.schema.json` |
@@ -59,6 +59,13 @@ and **V2** name a claim scope, not a number in any file; see [PROFILES.md](PROFI
 
 ### Unreleased (0.3.0.dev0)
 
+- Incompatible admission assessment correction: 0.10.0 → 0.11.0. Reject failed
+  WRITE snapshots carrying `capture_error` or `context_after`, even with null values,
+  and require the exact supported snapshot/proc-reference fields. Earlier admission
+  reports could ignore these fields and grant G3 PASS to failed captures. Raw ingest
+  and normalized report now refuse this input with exit 2. The 0.6.0 envelope is
+  unchanged; valid findings and local/G1-only/paired assessments are unchanged.
+
 - Incompatible admission assessment correction: 0.9.1 → 0.10.0. Accept the reviewed
   save method's exact NVTX plus zero-argument `torch.inference_mode()` decorators,
   while still requiring every canonical method body and rejecting other decorators.
@@ -69,8 +76,9 @@ and **V2** name a claim scope, not a number in any file; see [PROFILES.md](PROFI
 
 - Explicit `ingest --adapter nfs-admission` writes a new 0.6.0 envelope with a frozen
   admission plan, unchanged 0.5.0 reuse evidence and retained S-baseline/store originals.
-  The admission assessment initially used 0.9.1. A source-qualification correction below
-  advances this path to 0.10.0; existing 0.3.x/0.4.0/0.5.0 assessments stay unchanged.
+  The admission assessment initially used 0.9.1. Source qualification advanced it to
+  0.10.0; the snapshot-failure correction above advances it to 0.11.0. Existing
+  0.3.x/0.4.0/0.5.0 assessments stay unchanged.
   Report independently checks store completion/source/physical originals and all planned
   attempts before computing admission economics. A valid unfavorable measurement can pass
   G3 with NOT_ECONOMICAL. Unknown non-target routes remain unproven.

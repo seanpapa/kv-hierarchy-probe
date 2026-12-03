@@ -13,6 +13,12 @@ assessments; the separate 0.5.0 paired path adds narrowly qualified G1+G2 compar
 
 ### NFS admission evidence and reports
 
+- Admission ingest/report refuses snapshots with recorded capture/context failures,
+  including empty failure markers, and rejects unsupported snapshot/proc-reference fields.
+  Previously those fields could be ignored while granting G3 PASS. See the admission
+  assessment correction in [VERSIONING](docs/VERSIONING.md). Valid findings and the
+  default local/G1-only/paired paths retain their assessment behavior.
+
 - Completion-source qualification now recognizes the reviewed save method's exact
   NVTX/inference-mode decorator sequence. The parsing fixture preserves it;
   altered decorators/body shapes remain unqualified. See the assessment correction

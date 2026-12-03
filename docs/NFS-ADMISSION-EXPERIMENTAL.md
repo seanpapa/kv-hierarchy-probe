@@ -90,8 +90,10 @@ supply recompute-S, recompute-R and store-S/reuse-R for each fresh entry.
 
 Store submission/write/completion source and same-key/file/physical-KV binding must
 be recomputed. WRITE-capable quiet controls and gaps must be idle; resets, RPC
-errors/timeouts, retries or later writes prevent qualification. Target-file inspection
-is outside these controls. Retained source is parsed for recognized AST shapes and
+errors/timeouts, retries or later writes prevent qualification. A snapshot with recorded
+capture/context failure (`capture_error` or `context_after`) is refused, even if a marker
+is null. Unsupported snapshot/proc-reference fields are also refused; matching bytes or
+outputs cannot repair a failed capture. Target-file inspection is outside these controls. Retained source is parsed for recognized AST shapes and
 never executed by ingest/report. Hashes check consistency of trusted originals;
 they do not authenticate execution. Source/stack/layout changes need qualification.
 
