@@ -11,6 +11,28 @@ reference request passed Gate 1. See the [adapter, policy and remaining work](do
 Generalized verified support is not declared. NFS evidence 0.4.0 supplies G1-only
 assessments; the separate 0.5.0 paired path adds narrowly qualified G1+G2 comparisons.
 
+### NFS admission evidence and reports
+
+- Explicit `nfs-admission` ingest normalizes newly instrumented retained S/reuse
+  originals into evidence 0.6.0, judged by a new admission assessment. Report independently
+  checks completion/source, physical entry binding, store quiet controls and all planned
+  attempts before judging admission economics. Valid slower/equal reuse can be NOT_ECONOMICAL
+  while the measurement passes. Unknown routes remain unproven.
+- Store completion qualifies only from the reviewed save method's exact source shape,
+  including its NVTX/inference-mode decorators; altered decorators or bodies stay
+  unqualified. Snapshots with recorded capture/context failures, including empty failure
+  markers, and unsupported snapshot/proc-reference fields are refused. An absent original keeps
+  its attempt unproven; a present original missing a contract field is refused. See [VERSIONING](docs/VERSIONING.md).
+- Four synthetic report examples demonstrate economical, not-economical, missing-attempt
+  and unknown-completion outcomes without a GPU. They are mock fixtures, not measured captures.
+- The maintainer has run one three-entry admission campaign on their own hardware: Gates 1–3
+  passed, retrieval slower and NOT_ECONOMICAL. Its raw data is not published; it is not an
+  independent reproduction or general hardware qualification.
+  Historical G1/G2 data is not upgraded. G4/5 remain unsupported, so G1–G3 PASS is PARTIAL
+  and numeric claims stay withheld.
+  Local and existing NFS adapters, defaults and assessments are unchanged. See
+  [admission scope and offline procedure](docs/NFS-ADMISSION-EXPERIMENTAL.md).
+
 ### Changed
 
 - Legacy evidence with NFS service-scope declarations is now refused instead of silently judged as
@@ -28,6 +50,11 @@ assessments; the separate 0.5.0 paired path adds narrowly qualified G1+G2 compar
   declared plan and common warmup cannot be promoted to G2 evidence.
 
 ### Fixed
+
+- NFS path binding accepts Linux `nsfs` opaque namespace-handle roots in unrelated
+  mountinfo rows. NFS roots and all mountpoints still require absolute paths;
+  malformed handles and relative filesystem roots remain refused. Existing raw
+  formats and accepted report decisions are unchanged.
 
 - Paired NFS normalized reports now reject contradictory runtime/cache settings and
   missing model-weight identities, matching the intended raw reference scope. Malformed

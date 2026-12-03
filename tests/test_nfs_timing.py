@@ -57,11 +57,11 @@ def timing(
         )
 
 
-def campaign(root: Path) -> dict:
+def campaign(root: Path, *, layout_source: bytes | None = None) -> dict:
     """Retain one planned pair from existing trusted-boundary synthetic G1 fixtures."""
     pair = root / "pairs/pair-1"
     pair.mkdir(parents=True)
-    cfg = raw_bundle(pair)
+    cfg = raw_bundle(pair, layout_source=layout_source)
     candidate = pair / "candidate/client"
     frozen = json.loads((candidate / "frozen.json").read_text())
     domain = {k: frozen[k] for k in ("boot_id", "time_namespace")}

@@ -8,13 +8,18 @@ failure usually shows. See [efficiency readings](#efficiency-readings).
 
 The default local contract is `schema_version: "0.3.2"`; `0.3.0` and `0.3.1` documents remain supported
 without changing their verdicts. The separate [NFS-service contract](#nfs-service-reference-contract)
-is `0.4.0`, available on main and unreleased, and assesses Gate 1 only. A separate `0.5.0` paired NFS checkpoint, also unreleased, is described below.
+is `0.4.0`, available on main and unreleased, and assesses Gate 1 only. A separate `0.5.0`
+paired NFS checkpoint, also unreleased, is described below. The explicit 0.6.0 admission path
+adds offline G1–G3 assessment; the hardware runs so far are described below.
 
-**NFS hardware runs so far.** The maintainer has run the paired NFS comparison once, on
-their own hardware: three pairs, Gates 1 and 2 passed, Gates 3–5 not measured. The overall
-result is therefore PARTIAL and the report makes no performance claim. The raw data is not
-published, so the run cannot be checked from this repository.
-`examples/nfs-paired/valid-slower.json` is a synthetic one-pair example, not data from that run.
+**NFS hardware runs so far.** The maintainer has run two NFS campaigns on their own
+hardware. The paired comparison (three pairs) passed Gates 1 and 2. The admission campaign
+(three entries) passed Gates 1–3; retrieval was slower than recompute and admission was
+NOT_ECONOMICAL. Gates 4–5 were not measured, so both results are PARTIAL and the report
+makes no performance claim. The raw data is not published, so these runs cannot be checked
+from this repository. The bundled paired and admission examples are synthetic, not data
+from these runs. Neither campaign is an independent reproduction or a general NFS
+performance result.
 
 These formats are intentionally smaller than raw serving-stack output. An adapter should keep raw evidence in access-controlled storage, then derive a sanitized
 normalized document without deleting failed requests. Raw bundles are not kept in this repository.
@@ -55,6 +60,7 @@ future implementation must test both. See [Measurement profiles and version dire
 | `0.3.2` | **Default local contract**; written by legacy `kvprobe ingest` | Adds an optional pair to both Gate 4 count blocks, `fallback_store_write_observed` and `fallback_store_write_not_observed`, which split `fallback` by whether the entry's store write was observed earlier in the sweep. Both or neither; they add up to `fallback`. The report refuses the pair in a document that declares an earlier version. |
 | `0.4.0` | Explicit NFS G1 reference, unreleased | `ingest --adapter nfs-reference`; G2-5 remain unsupported. |
 | `0.5.0` | Implemented paired NFS contract, unreleased | `ingest --adapter nfs-paired`; evaluates qualified paired G1+G2 evidence. One hardware run so far, by the maintainer, with unpublished raw data; bundled examples are synthetic. G3–5 remain unsupported. |
+| `0.6.0` | Implemented admission contract, unreleased | `ingest --adapter nfs-admission`; retains separate S/R baselines, store/reuse originals and every planned attempt. G4/5 unsupported; G1–G3 PASS is overall PARTIAL with numerical claims withheld. See [admission procedure](NFS-ADMISSION-EXPERIMENTAL.md). |
 
 Unsupported versions are refused with a message naming `kvprobe ingest`; no configuration or provenance
 is guessed to upgrade an old document. Normalize retained measurement outputs using the appropriate

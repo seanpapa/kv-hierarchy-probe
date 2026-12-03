@@ -3,14 +3,18 @@
 
 # Standard
 import copy
-from hashlib import sha256
 import json
-from pathlib import Path
 import stat
 import tempfile
-from typing import Any
 import unittest
+from hashlib import sha256
+from pathlib import Path
+from typing import Any
 from unittest.mock import patch
+
+# Local
+from test_nfs_bundle import BOOT, MOUNT, stats
+from test_nfs_scope import scoped
 
 # First Party
 from kvprobe.configuration import fingerprint_configuration
@@ -19,10 +23,6 @@ from kvprobe.nfs_path_binding import (
     capture_path_binding,
     replay_path_binding,
 )
-
-# Local
-from test_nfs_bundle import BOOT, MOUNT, stats
-from test_nfs_scope import scoped
 
 OBSERVER_PID = 321
 SERVING_PID = 123
@@ -122,6 +122,55 @@ def fixture(root: Path) -> dict[str, Any]:
 
 class NfsPathBindingTests(unittest.TestCase):
     """Positive bindings use synthetic proc data; actual Linux smoke is separate."""
+
+    def test_unrelated_nsfs_handle_root_does_not_block_nfs_binding(self) -> None:
+        """Linux namespace pseudo-filesystem roots are opaque, not relative paths."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            value = fixture(root)
+            table = (
+                TABLE
+                + "90 1 0:4 net:[4026531840] /run/netns/reference rw - nsfs nsfs rw\n"
+            )
+            for epoch in value["epochs"].values():
+                for role, row in epoch["roles"].items():
+                    row["mountinfo"] = save(
+                        root,
+                        role + str(epoch["interval_ns"][0]) + ".mountinfo",
+                        table.encode(),
+                    )
+            write(root, value)
+            result = replay_path_binding(root)
+        self.assertEqual(result["path_binding_status"], "matched")
+        self.assertEqual(result["serving_verification"], "not_assessed")
+        self.assertEqual(result["performance_claims"], "suppressed")
+
+    def test_relative_or_malformed_roots_still_refuse_binding(self) -> None:
+        """Only valid nsfs handles gain an exception; NFS roots stay absolute."""
+        for fs, token in (
+            ("nfs4", "net:[4026531840]"),
+            ("ext4", "relative"),
+            ("nsfs", "relative"),
+            ("nsfs", "net:[0]"),
+            ("nsfs", "net:[4026531840]/escape"),
+        ):
+            with (
+                self.subTest(fs=fs, token=token),
+                tempfile.TemporaryDirectory() as temp,
+            ):
+                root = Path(temp)
+                value = fixture(root)
+                table = TABLE + f"90 1 0:4 {token} /extra rw - {fs} reference rw\n"
+                for epoch in value["epochs"].values():
+                    for role, row in epoch["roles"].items():
+                        row["mountinfo"] = save(
+                            root,
+                            role + str(epoch["interval_ns"][0]) + ".mountinfo",
+                            table.encode(),
+                        )
+                write(root, value)
+                with self.assertRaises(PathBindingError):
+                    replay_path_binding(root)
 
     def test_same_namespace_alias_matches_counter_filesystem(self) -> None:
         """Different path names and mount IDs can share an observed NFS filesystem."""

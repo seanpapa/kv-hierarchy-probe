@@ -1,6 +1,6 @@
 # Roadmap and known limitations
 
-> Reviewed: 2026-12-01. This page states what the probe does not verify yet and what is planned.
+> Reviewed: 2026-12-03. This page states what the probe does not verify yet and what is planned.
 > It is not a schedule. Items move or close through pull requests that update this page.
 
 **Verified today:** the established five-gate operational workflow uses local NVMe. A controlled,
@@ -8,9 +8,9 @@ serialized NFS/RDMA reference request has also passed Gate 1; its adapter is ava
 unreleased, and assesses Gate 1 only. See [Scope — what is verified today](../README.md#scope--what-is-verified-today).
 The separate 0.5.0 paired contract is implemented on main and unreleased.
 
-The paired NFS comparison has been run once, on the maintainer's hardware (Gates 1 and 2
-passed, overall PARTIAL). Its raw data is not published; [EVIDENCE](EVIDENCE.md) says what
-this run does and does not show.
+The maintainer has run a paired NFS campaign (Gates 1 and 2 passed) and an admission
+campaign (Gates 1–3 passed) on their own hardware, both overall PARTIAL. Their raw data is
+not published; [EVIDENCE](EVIDENCE.md) says what these runs do and do not show.
 
 The sections below separate known limits from follow-up work. Planned work does not extend that scope.
 
@@ -19,6 +19,13 @@ and stacks are welcome as GitHub issues, including results that do not pass; ple
 names and internal paths.
 
 ## Next
+
+**NFS admission: live collection guidance and non-target qualification.** Explicit offline
+G1–G3 assessment and [four GPU-free synthetic reports](NFS-ADMISSION-EXPERIMENTAL.md) are
+implemented and unreleased. The maintainer's admission campaign above does not provide a turnkey
+collection workflow or qualify other stacks/layouts. Remaining work is a public live
+setup/collection runbook and evidence-backed non-target outcomes. G4/5 and unknown
+non-target routes remain unsupported. Earlier paired captures are not admission evidence.
 
 **NFS/RDMA follow-up: producer guidance and live negative coverage.** The reference-originals
 adapter and Gate 1 assessment are implemented on main (unreleased; see [completed work](#recently-completed-on-main)),
@@ -70,6 +77,7 @@ in a release yet. Details are in the [CHANGELOG](../CHANGELOG.md).
 | NFS/RDMA Gate 1 reference path | An explicit `ingest --adapter nfs-reference` normalizes qualified retained originals. A controlled, serialized reference request passed Gate 1. The report assesses G1 only: a G1 PASS keeps the overall result `PARTIAL`; adverse measurements retain their FAIL, UNPROVEN or INVALID verdicts. Legacy NFS scope mixing is refused. Producer guidance and live negative coverage remain [follow-up work](#next) ([reference path](NFS-RDMA-EXPERIMENTAL.md)) | #33 | `unreleased` |
 | Paired NFS Gate 2 checkpoint | An explicit `ingest --adapter nfs-paired` (evidence 0.5.0) binds a declared serial schedule, common warmup and first-output receipts to each pair's qualified Gate 1 evidence. A valid comparison passes Gate 2 whether retrieval is faster, equal or slower, and every planned attempt stays in the report. Gates 3–5 remain unmeasured, so the overall result stays `PARTIAL` with performance claims suppressed ([paired quickstart](NFS-PAIRED-QUICKSTART.md)) | #35 | `unreleased` |
 | Small corrections | The README points a host with one GPU and no GDS to the POSIX path for Gates 1, 2 and 5; the `tier-check` T6 finding now matches [TIER-CHECK](TIER-CHECK.md#4-the-checks) (`io` is expected once Docker runs); paired NFS ingest ignores hidden regular files such as `.DS_Store` directly under `pairs/` and refuses symbolic links, including dangling ones, in place of a pair or arm directory ([paired quickstart](NFS-PAIRED-QUICKSTART.md)) | #41 | `unreleased` |
+| NFS admission evidence | An explicit `ingest --adapter nfs-admission` (evidence 0.6.0) checks store completion, physical entry binding, WRITE/READ controls and every planned attempt before judging Gate 3 validity and admission economics; a valid slower or `NOT_ECONOMICAL` result can pass Gate 3. Four GPU-free synthetic examples show the decisions. Gates 4–5 remain unsupported, so the overall result stays `PARTIAL` ([admission guide](NFS-ADMISSION-EXPERIMENTAL.md)) | #43 | `unreleased` |
 
 The Gate 4 write counter is host-wide; an observed write does not place the entry on the target
 device. A Gate 3 `fallback` remains unsplit, as a documented limit
@@ -150,7 +158,8 @@ validation requires additional correlation and path evidence
 - **Available on main, unreleased:** the NFS/RDMA [reference adapter](NFS-RDMA-EXPERIMENTAL.md)
   provides mount-scoped ingest and G1-only assessment, including a qualified controlled reference
   request. The separate paired contract (evidence 0.5.0) adds G1+G2 assessment of qualified
-  paired evidence; Gates 3–5 remain unsupported. Broader NFS stacks/layouts, object storage
+  paired evidence, and the admission contract (evidence 0.6.0) adds G3 for qualified retained
+  store/reuse evidence; Gates 4–5 remain unsupported. Broader NFS stacks/layouts, object storage
   and network KV stores need their own qualification.
 - **Closes for each additional path when:** its adapter normalizes scoped evidence, synthetic cases
   cover complete/missing/partial transfers, and a controlled run establishes the attachment's limits.

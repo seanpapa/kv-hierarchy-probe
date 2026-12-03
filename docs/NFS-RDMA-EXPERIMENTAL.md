@@ -12,13 +12,21 @@ other stacks/layouts remain follow-up work. Existing CLI defaults are unchanged.
 The separate 0.5.0 paired contract is implemented on main and unreleased. It does not
 change the G1-only 0.4.0 contract or establish an NFS five-gate result.
 
-**NFS hardware runs so far.** The maintainer has run the paired NFS comparison once, on
-their own hardware: three pairs, Gates 1 and 2 passed, Gates 3–5 not measured. The overall
-result is therefore PARTIAL and the report makes no performance claim. The raw data is not
-published, so the run cannot be checked from this repository.
-`examples/nfs-paired/valid-slower.json` is a synthetic one-pair example, not data from that run.
+**NFS hardware runs so far.** The maintainer has run two NFS campaigns on their own
+hardware. The paired comparison (three pairs) passed Gates 1 and 2. The admission campaign
+(three entries) passed Gates 1–3; retrieval was slower than recompute and admission was
+NOT_ECONOMICAL. Gates 4–5 were not measured, so both results are PARTIAL and the report
+makes no performance claim. The raw data is not published, so these runs cannot be checked
+from this repository. The bundled paired and admission examples are synthetic, not data
+from these runs. Neither campaign is an independent reproduction or a general NFS
+performance result.
 
 See [paired timing](#paired-nfs-checkpoint-explicit-first-output-evidence).
+
+The **admission contract** provides explicit offline G1–G3 normalization/assessment
+for newly instrumented originals. It does not upgrade the earlier paired-only run.
+For synthetic reports, retained inputs and the maintainer's hardware run, see
+[admission scope and retained-input procedure](NFS-ADMISSION-EXPERIMENTAL.md).
 
 ## Why a separate scope is needed
 
@@ -40,6 +48,9 @@ Mount-scoped intervals are not request-ID hardware traces.
 | `kvprobe.nfs_client_process` | Preserve pre-teardown checkpoints and parent-observed process outcomes | Trusted POSIX child commands only; not a sandbox or an authenticity attestation |
 | `kvprobe.first_output_timing` | Observe and validate serial application first-output receipts | Raw observations only; not a tier verdict or HTTP/SSD latency |
 | `kvprobe.nfs_timing` | Replay a predeclared paired campaign into explicit 0.5.0 G1+G2 evidence | Controlled tiny-reference scope; every planned attempt and each request's G1 proof are required |
+| `kvprobe.nfs_admission_plan` | Freeze separate S/R recompute roles and ex-ante expected reuses | A plan is not execution evidence |
+| `kvprobe.nfs_write_observation` | Capture/replay separate WRITE-capable callback/quiet windows | Raw counters alone establish neither completion nor ownership |
+| `kvprobe.nfs_admission` | Independently replay retained store/reuse originals into explicit 0.6.0 G1–G3 evidence | Tiny direct-I/O target-tier scope; external execution originals, G4/5 unsupported and claims suppressed |
 | `kvprobe.nfs_ingest` | Normalize the explicit trusted reference format into NFS Gate 1-only evidence | Default ingest remains legacy; no live access or output overwrite |
 | `kvprobe.nfs_qualification` | Recompute source-build identity, recognize raw-layout AST shapes, compare physical originals and bound namespace facts | Unknown source/layout stays unqualified; hashes are not execution authentication |
 | `kvprobe.nfs_policy` | Classify typed NFS request observations | No stack-exit condition; missing, contradicted and invalid facts remain distinct |

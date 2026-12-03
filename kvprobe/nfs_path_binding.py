@@ -2,19 +2,19 @@
 """Experimental process/path to NFS-counter-filesystem binding, not I/O proof."""
 
 # Standard
-from collections.abc import Callable
-from contextlib import ExitStack
 import ctypes
 import errno
-from hashlib import sha256
 import json
 import os
-from pathlib import Path
 import platform
 import re
 import select
 import stat
 import time
+from collections.abc import Callable
+from contextlib import ExitStack
+from hashlib import sha256
+from pathlib import Path
 from typing import Any
 
 # Local
@@ -101,12 +101,20 @@ def _mounts(data: bytes) -> list[dict[str, str]]:
             if fields[0] in ids:
                 raise ValueError("duplicate mount ID")
             ids.add(fields[0])
+            mount_root = _unescape(fields[3])
+            # Linux nsfs_show_path emits opaque namespace handles, not paths:
+            # https://github.com/torvalds/linux/blob/v6.8/fs/nsfs.c
+            if not (
+                fields[split + 1] == "nsfs"
+                and re.fullmatch(r"[a-z][a-z0-9_]*:\[[1-9][0-9]*\]", mount_root)
+            ):
+                mount_root = _absolute(mount_root)
             rows.append(
                 {
                     "mount_id": fields[0],
                     "parent_id": fields[1],
                     "major_minor": fields[2],
-                    "root": _absolute(_unescape(fields[3])),
+                    "root": mount_root,
                     "mountpoint": _absolute(_unescape(fields[4])),
                     "fstype": fields[split + 1],
                     "source": _unescape(fields[split + 2]),

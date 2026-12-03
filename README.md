@@ -137,27 +137,33 @@ normalize it with `kvprobe ingest`.
 ## Scope — what is verified today
 
 The picture above draws three tiers. The established five-gate operational workflow uses local
-NVMe. NFS/RDMA has two implemented, unreleased evidence paths: `nfs-reference` (0.4.0) assesses
-Gate 1 only; `nfs-paired` (0.5.0) assesses matched Gate 1+2 evidence. These are assessment
-capabilities; establishing service on a particular host requires that run's qualified evidence.
+NVMe. NFS/RDMA has three implemented, unreleased evidence paths: `nfs-reference` (0.4.0) assesses
+G1 only, `nfs-paired` (0.5.0) assesses matched G1+G2 evidence, and
+[`nfs-admission` (0.6.0)](docs/NFS-ADMISSION-EXPERIMENTAL.md) adds retained store/reuse G3 assessment.
+These are assessment capabilities; establishing service on a particular host requires that run's
+qualified evidence. The local five-gate workflow is unchanged.
 
-**NFS hardware runs so far.** The maintainer has run the paired NFS comparison once, on
-their own hardware: three pairs, Gates 1 and 2 passed, Gates 3–5 not measured. The overall
-result is therefore PARTIAL and the report makes no performance claim. The raw data is not
-published, so the run cannot be checked from this repository.
-`examples/nfs-paired/valid-slower.json` is a synthetic one-pair example, not data from that run.
+**NFS hardware runs so far.** The maintainer has run two NFS campaigns on their own
+hardware. The paired comparison (three pairs) passed Gates 1 and 2. The admission campaign
+(three entries) passed Gates 1–3; retrieval was slower than recompute and admission was
+NOT_ECONOMICAL. Gates 4–5 were not measured, so both results are PARTIAL and the report
+makes no performance claim. The raw data is not published, so these runs cannot be checked
+from this repository. The bundled paired and admission examples are synthetic, not data
+from these runs. Neither campaign is an independent reproduction or a general NFS
+performance result.
 
 REMOTE splits by how the storage is attached.
 
-Try [paired NFS synthetic reports and retained-campaign ingest](docs/NFS-PAIRED-QUICKSTART.md)
-without changing the established local-NVMe workflow.
+Try [paired NFS reports](docs/NFS-PAIRED-QUICKSTART.md) or
+[admission validity and economic findings](docs/NFS-ADMISSION-EXPERIMENTAL.md) without a GPU.
+Both guides separate synthetic reports from retained-originals ingest.
 
 | Tier in the picture | Role in this repository | Evidence today | Gate support today | Next |
 |---|---|---|---|---|
 | **NVMe** (local) — verified paths: buffered POSIX, LMCache native GDS and NIXL static `GDS_MT`; NIXL POSIX/mode-matrix paths are implemented but are not part of this verified set | The tier under test | Per-request bytes on the tier's block device (cgroup `io.stat`, filtered to that device); host-wide `nvidia-fs` as corroboration | **Gate 1 can pass** — the three named paths were verified on a single-path device with native NVMe multipath disabled (`nvme_core` `multipath=N`) | Check byte attribution under native or dm multipath |
 | **DRAM** — CPU memory (LMCache's local CPU cache) | The upper tier that Gates 3 and 4 compare against | Inferred only: zero device read with TTFT well below recompute | **Gate 1 cannot pass** — no per-request byte counter for memory; the classification is a heuristic | An evidence source for memory-tier hits |
 | **REMOTE · block attachment** — e.g. an NVMe-oF namespace mounted on the GPU server | Same path as local NVMe in principle: the namespace is a local block device | Same counters as local NVMe | **Gate 1 is not hardware-verified.** Native GDS availability depends on the platform, filesystem and transport; the reference runbook refuses `use_compat_mode: true`. The POSIX arm does not require a native GDS path. Fabric multipath splits the device the bytes are recorded on, and that is unverified (row above). Initiator bytes prove transfer from the target, not whether the target served them from cache or media | Hardware check over RDMA and TCP, single path and multipath |
-| **REMOTE · NFS/RDMA reference** | One endpoint's lower tier; tiny BF16 TP=1, serialized single-chunk reference | Requires qualified retained originals and request-aligned NFS-service payload counters. Execution originals are external; bundled paired reports are synthetic | **Implemented, unreleased:** `nfs-reference` (0.4.0) assesses G1 only; `nfs-paired` (0.5.0) assesses G1+G2. Passing the supported gates still yields `PARTIAL`; performance claims remain suppressed. G3–5 remain unmeasured; the hardware-evidence limitation above applies | Live producer setup guidance and integrated client-cache-negative coverage ([reference path](docs/NFS-RDMA-EXPERIMENTAL.md)); [paired quickstart](docs/NFS-PAIRED-QUICKSTART.md) |
+| **REMOTE · NFS/RDMA reference** | One endpoint's lower tier; tiny BF16 TP=1, serialized single-chunk reference | Requires qualified retained originals and request-aligned NFS-service payload counters. Execution originals are external; bundled paired/admission reports are synthetic | **Implemented, unreleased:** `nfs-reference` (0.4.0) assesses G1, `nfs-paired` (0.5.0) G1+G2, and `nfs-admission` (0.6.0) G1–G3. Passing the supported gates still yields `PARTIAL`; performance claims remain suppressed. G4/5 are unsupported; the external-originals limitation above applies | Live producer setup guidance and integrated client-cache-negative coverage ([reference path](docs/NFS-RDMA-EXPERIMENTAL.md)); [paired quickstart](docs/NFS-PAIRED-QUICKSTART.md), [admission guide](docs/NFS-ADMISSION-EXPERIMENTAL.md) |
 | **REMOTE · other file/object attachment** — object storage, network KV stores and other NFS stacks/layouts | Planned: as one endpoint's lower tier once a qualified evidence adapter exists; shared-cache and prefill/decode use belong to the disaggregated profile ([PROFILES](docs/PROFILES.md)) | The local block-device counter cannot establish their KV payload transfer | **Not established** by the current reference adapters | An evidence adapter and controlled validation for the intended stack and path |
 
 **The gates are stack-agnostic; the reference scripts are not.** Any adapter must provide:
