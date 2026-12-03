@@ -3,13 +3,13 @@
 # NFS/RDMA reference checkpoints
 
 Raw capture/replay, explicit reference-originals ingest and NFS-service Gate 1 assessment are
-available on main and unreleased. A controlled, serialized reference request has passed Gate 1
+included in package 0.3.0. A controlled, serialized reference request has passed Gate 1
 using qualified retained NFS/RDMA originals. The path is limited to a trusted tiny BF16 TP=1
 reference producer and one chunk retrieval. The existing five-gate operational workflow uses local
 NVMe. Live producer setup guidance, integrated client-cache-negative coverage and qualification of
 other stacks/layouts remain follow-up work. Existing CLI defaults are unchanged.
 
-The separate 0.5.0 paired contract is implemented on main and unreleased. It does not
+The separate 0.5.0 paired contract is also included in package 0.3.0. It does not
 change the G1-only 0.4.0 contract or establish an NFS five-gate result.
 
 **NFS hardware runs so far.** The maintainer has run two NFS campaigns on their own

@@ -27,7 +27,7 @@ and **V2** name a claim scope, not a number in any file; see [PROFILES.md](PROFI
 
 | Field | Written | Also read | What it versions | Defined in |
 |---|---|---|---|---|
-| `version` | `0.3.0.dev0` | — | The package | `pyproject.toml` |
+| `version` | `0.3.0` | — | The package | `pyproject.toml` |
 | `schema_version` | `0.3.2`, `0.4.0`, `0.5.0`, `0.6.0` | `0.3.0`, `0.3.1`, `0.3.2`, `0.4.0`, `0.5.0`, `0.6.0` | Legacy local evidence, NFS G1-only, paired NFS G1+G2, or explicit retained NFS G1+G2+G3 admission envelope | `kvprobe/ingest.py`, `kvprobe/report.py`, `kvprobe/scope_contract.py`, `kvprobe/nfs_timing.py`, `kvprobe/nfs_admission.py`, [EVIDENCE.md](EVIDENCE.md#versioned-contracts) |
 | `assessment_version` | `0.8.0` (existing paths), `0.9.0` (paired NFS), `0.11.0` (admission NFS) | — | The JSON that `report` emits | `kvprobe/report.py` (`ASSESSMENT_VERSION`), `kvprobe/nfs_timing.py`, `kvprobe/nfs_admission.py` |
 | `normalized_by.version` | `0.4.3`, `0.1.0-experimental` | — | Legacy context adapter / experimental NFS reference adapter | `kvprobe/ingest.py` (`ADAPTER_VERSION`), `kvprobe/nfs_ingest.py` (`NFS_ADAPTER_VERSION`) |
@@ -57,7 +57,20 @@ and **V2** name a claim scope, not a number in any file; see [PROFILES.md](PROFI
 
 ## History
 
-### Unreleased (0.3.0.dev0)
+The registry describes this checkout. Version headings describe prepared contents; only a
+published tag and GitHub release establish publication. Package and data-contract versions
+change independently. The [changelog](../CHANGELOG.md) describes the user-visible changes.
+
+### 0.3.0 — 2026-12-04
+
+- **Package:** `0.2.1` → `0.3.0`. The legacy scope refusal below is incompatible under
+  the pre-1.0 rule. Evidence/assessment contract numbers are not package versions.
+- **Evidence:** written `0.3.2`, `0.4.0`, `0.5.0`, `0.6.0`; read `0.3.0`, `0.3.1`,
+  `0.3.2`, `0.4.0`, `0.5.0`, `0.6.0`. Default ingest remains local `0.3.2`.
+- **Assessments:** existing paths `0.8.0`, paired NFS `0.9.0`, admission NFS `0.11.0`.
+  The registry above lists all raw/helper contracts; unchanged contracts retain their
+  `0.2.1` versions. NFS reference normalization adds `0.1.0-experimental`, while the
+  legacy adapter stays `0.4.3`.
 
 - Explicit `ingest --adapter nfs-admission` writes a new 0.6.0 envelope with a frozen
   admission plan, unchanged 0.5.0 reuse evidence and retained S-baseline/store originals.
@@ -83,8 +96,7 @@ and **V2** name a claim scope, not a number in any file; see [PROFILES.md](PROFI
   read-only operation contracts remain unchanged. The raw helper itself grants no Gate 3
   assessment or live acceptance; the explicit admission envelope above is assessed separately.
 
-- Development checkpoint, not a published release or generalized hardware support claim.
-  Explicit NFS reference ingest writes 0.4.0 and report judges Gate 1; Gates 2–5 remain
+- Explicit NFS reference ingest writes 0.4.0 and report judges Gate 1; Gates 2–5 remain
   unmeasured. G1-only success is overall PARTIAL with performance claims suppressed.
 - The raw NFS client reader accepts buffered mode only when the recorded actual runtime and
   configured NFS mode agree; local reference controls keep their original direct-I/O requirement.
@@ -92,12 +104,12 @@ and **V2** name a claim scope, not a number in any file; see [PROFILES.md](PROFI
   inside 0.3.x now raise an input error, including fatal runs. Previously accepted legacy examples
   keep their complete assessments apart from the assessment version field. This refusal includes
   scope-mixing documents that the old reader accepted despite violating their old schema.
-- `assessment_version` advances to `0.8.0`; package targets 0.3.0 as a PEP 440 development version.
+- Existing-path `assessment_version` advances from `0.7.1` to `0.8.0`.
   No existing schema file, canonical legacy configuration bytes or default ingest output changes.
 - Explicit configuration APIs accept `evidence_version="0.4.0"`; `fingerprint --evidence-version`
   and `ingest --adapter nfs-reference` select the new path. Existing defaults remain legacy.
   New NFS arm identity binds opaque scope/service/export/client IDs, RDMA transport and I/O mode.
-  Explicit draft 0.4.0 permits zero upper-tier reusable capacity for a controlled
+  Explicit 0.4.0 permits zero upper-tier reusable capacity for a controlled
   cache-disabled setup; 0.3.x validation and schema files keep requiring a positive capacity.
 - Correction: `tier_check_version` `0.2.0` → `0.2.1`. Only the T6 finding text changes, when `io`
   is not yet enabled for child cgroups: it now says `io` is expected once Docker runs, instead of
@@ -105,10 +117,12 @@ and **V2** name a claim scope, not a number in any file; see [PROFILES.md](PROFI
   unchanged. New schema file `schemas/tier-check-v0.2.1.schema.json`; `tier-check-v0.2.0.schema.json`
   stays for earlier results.
 
-
-The registry above describes the current checkout; an Unreleased entry is not a release. Each release below lists the contract versions it
-ships; a package release does not reset them. The [changelog](../CHANGELOG.md) describes what changed
-for a user.
+- **Paired NFS:** evidence 0.5.0 wraps a declared timing plan and independently assessed
+  0.4.0 G1 documents. `ingest --adapter nfs-paired` selects it; default and legacy
+  configuration versions do not change. Warmup/timing originals and every planned
+  attempt are required for G2 PASS. G3–5 remain unmeasured on this path and claims
+  suppressed even when G1+G2 pass. The maintainer's three-pair run has unpublished raw
+  data; bundled examples are synthetic. Broader qualification remains pending.
 
 ### 0.2.1 — 2026-11-26
 
@@ -155,12 +169,3 @@ changelog summarizes the implemented behavior rather than replaying unpublished 
 
 `schemas/evidence-v0.2.0.schema.json` supplies shared definitions referenced by the accepted evidence
 schemas; its presence does not make standalone `0.2.0` evidence a supported report input.
-
-### Explicit paired NFS checkpoint
-
-Evidence 0.5.0 wraps a declared timing plan and independently assessed 0.4.0 G1 documents.
-`ingest --adapter nfs-paired` selects it; no default or legacy configuration version changes.
-The new assessment version 0.9.0 applies only to this envelope. Existing paths keep 0.8.0.
-Warmup/timing originals and every planned attempt are required for G2 PASS. G3-5 remain
-unmeasured and performance claims suppressed even when G1+G2 pass. One controlled three-pair
-tiny pilot has been exercised; broader qualification remains pending.

@@ -8,8 +8,8 @@ failure usually shows. See [efficiency readings](#efficiency-readings).
 
 The default local contract is `schema_version: "0.3.2"`; `0.3.0` and `0.3.1` documents remain supported
 without changing their verdicts. The separate [NFS-service contract](#nfs-service-reference-contract)
-is `0.4.0`, available on main and unreleased, and assesses Gate 1 only. A separate `0.5.0`
-paired NFS checkpoint, also unreleased, is described below. The explicit 0.6.0 admission path
+is `0.4.0` and assesses Gate 1 only. The separate `0.5.0` paired NFS contract and explicit
+0.6.0 admission path are also included in package 0.3.0. The admission path
 adds offline G1–G3 assessment; the hardware runs so far are described below.
 
 **NFS hardware runs so far.** The maintainer has run two NFS campaigns on their own
@@ -58,9 +58,9 @@ future implementation must test both. See [Measurement profiles and version dire
 | `0.3.0` | Supported | Configuration fingerprints and bindings for every measured section. `runtime.device_id` is required; `gpu_index` is optional. |
 | `0.3.1` | Supported | Adds optional `envelope.request_cacheable_tokens`, the per-request cacheable input size shared by the measured concurrency sweep. Inconsistent recorded input sizes are refused. The report refuses the field in a document that declares `0.3.0`. |
 | `0.3.2` | **Default local contract**; written by legacy `kvprobe ingest` | Adds an optional pair to both Gate 4 count blocks, `fallback_store_write_observed` and `fallback_store_write_not_observed`, which split `fallback` by whether the entry's store write was observed earlier in the sweep. Both or neither; they add up to `fallback`. The report refuses the pair in a document that declares an earlier version. |
-| `0.4.0` | Explicit NFS G1 reference, unreleased | `ingest --adapter nfs-reference`; G2-5 remain unsupported. |
-| `0.5.0` | Implemented paired NFS contract, unreleased | `ingest --adapter nfs-paired`; evaluates qualified paired G1+G2 evidence. One hardware run so far, by the maintainer, with unpublished raw data; bundled examples are synthetic. G3–5 remain unsupported. |
-| `0.6.0` | Implemented admission contract, unreleased | `ingest --adapter nfs-admission`; retains separate S/R baselines, store/reuse originals and every planned attempt. G4/5 unsupported; G1–G3 PASS is overall PARTIAL with numerical claims withheld. See [admission procedure](NFS-ADMISSION-EXPERIMENTAL.md). |
+| `0.4.0` | Explicit NFS G1 reference; package 0.3.0 | `ingest --adapter nfs-reference`; G2-5 remain unsupported. |
+| `0.5.0` | Paired NFS contract; package 0.3.0 | `ingest --adapter nfs-paired`; evaluates qualified paired G1+G2 evidence. One hardware run so far, by the maintainer, with unpublished raw data; bundled examples are synthetic. G3–5 remain unsupported. |
+| `0.6.0` | Admission contract; package 0.3.0 | `ingest --adapter nfs-admission`; retains separate S/R baselines, store/reuse originals and every planned attempt. G4/5 unsupported; G1–G3 PASS is overall PARTIAL with numerical claims withheld. See [admission procedure](NFS-ADMISSION-EXPERIMENTAL.md). |
 
 Unsupported versions are refused with a message naming `kvprobe ingest`; no configuration or provenance
 is guessed to upgrade an old document. Normalize retained measurement outputs using the appropriate
@@ -447,8 +447,8 @@ format and exit codes. Normalized role references carry opaque IDs and hashes, n
 frozen configuration can still contain private model/tier paths and belongs in local evidence.
 A post-request stack error is operational health, independent of the measurement verdict.
 The controlled, serialized reference request has passed Gate 1; broader stacks/layouts and actual
-client-cache-negative coverage remain separate follow-up work. This path is available on main,
-unreleased, and does not supply NFS measurements for Gates 2–5.
+client-cache-negative coverage remain separate follow-up work. This path is included in package 0.3.0
+and does not supply NFS measurements for Gates 2–5.
 Qualified retained originals can establish Gate 1 for their captured request. A new positive run
 is needed for missing evidence or changed collection/measurement conditions, not simply to connect
 an offline CLI. Broader live workflow qualification remains separate from that request's verdict.

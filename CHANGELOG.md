@@ -4,12 +4,22 @@ The public history of this repository starts at its first release. Development b
 in a private repository; the first entry summarizes what that work produced rather than reproducing
 its commit history. Data-contract versions are listed in [docs/VERSIONING.md](docs/VERSIONING.md).
 
-## Unreleased (0.3.0.dev0)
+Version headings describe the contents prepared for each version. Publication is recorded by the
+corresponding Git tag and GitHub release; a heading alone does not mean a release has been published.
 
-The NFS/RDMA reference path is implemented on main and unreleased. A controlled, serialized
-reference request passed Gate 1. See the [adapter, policy and remaining work](docs/NFS-RDMA-EXPERIMENTAL.md).
-Generalized verified support is not declared. NFS evidence 0.4.0 supplies G1-only
-assessments; the separate 0.5.0 paired path adds narrowly qualified G1+G2 comparisons.
+## 0.3.0 — 2026-12-04
+
+This minor version adds explicit NFS/RDMA reference evidence paths: 0.4.0 for Gate 1,
+0.5.0 for paired Gates 1–2 and 0.6.0 for admission Gates 1–3. Under the pre-1.0 rule,
+the minor bump is required because legacy evidence that mixes NFS service scope with
+block-device identity is now refused. Valid local evidence keeps its verdicts.
+
+The NFS paths require qualified retained originals from a tiny BF16 TP=1 serialized reference
+producer. They do not provide a turnkey live collection workflow or general NFS-stack qualification.
+NFS Gates 4–5 remain unsupported, so even Gates 1–3 PASS is overall PARTIAL with performance claims
+and numeric metrics suppressed. The maintainer's small hardware campaigns have unpublished raw
+data; bundled examples are synthetic. See [scope and remaining work](docs/NFS-RDMA-EXPERIMENTAL.md)
+and the [contract registry](docs/VERSIONING.md).
 
 ### NFS admission evidence and reports
 

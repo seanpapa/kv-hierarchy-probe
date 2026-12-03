@@ -13,7 +13,7 @@ This directory contains the method, reproducibility notes, and release controls 
 | [`GATE1-SERVING-REVIEW.md`](GATE1-SERVING-REVIEW.md) | Experimental scoped serving review for a serial native cuFile GDS run; operator evidence and automatic checks must agree. | `python -m kvprobe gate1 verify` |
 | [`NFS-PAIRED-QUICKSTART.md`](NFS-PAIRED-QUICKSTART.md) | Start with CPU-only synthetic G1+G2 decisions, then ingest an already retained tiny-reference campaign. | `report`, `ingest --adapter nfs-paired` |
 | [`NFS-ADMISSION-EXPERIMENTAL.md`](NFS-ADMISSION-EXPERIMENTAL.md) | GPU-free synthetic reports, then retained S/R originals, completion and all-attempt economics; the maintainer's hardware run has unpublished raw data. | `ingest --adapter nfs-admission`, `report` |
-| [`NFS-RDMA-EXPERIMENTAL.md`](NFS-RDMA-EXPERIMENTAL.md) | NFS/RDMA 0.4.0 G1, 0.5.0 paired G1+G2 and 0.6.0 admission G1–G3 paths; implemented, unreleased, with narrow controlled-producer scope. | `ingest --adapter nfs-reference` / `nfs-paired` / `nfs-admission`, `report`, raw Python APIs |
+| [`NFS-RDMA-EXPERIMENTAL.md`](NFS-RDMA-EXPERIMENTAL.md) | NFS/RDMA 0.4.0 G1, 0.5.0 paired G1+G2 and 0.6.0 admission G1–G3 paths; included in package 0.3.0, with narrow controlled-producer scope. | `ingest --adapter nfs-reference` / `nfs-paired` / `nfs-admission`, `report`, raw Python APIs |
 | [`VERSIONING.md`](VERSIONING.md) | Versioning rules and the one registry of package and data-contract versions. | `python -m unittest tests.test_versioning` |
 | [`RELEASING.md`](RELEASING.md) | How a release is versioned, checked, tagged and published; what happens after a defective release. | — |
 | [`ROADMAP.md`](ROADMAP.md) | What is not verified yet, known limitations in the verified path, and planned work, with the condition that closes each item. | scope boundary and next steps |
@@ -116,8 +116,10 @@ sentences of the form "X *is* validated" belong here.
 If a claim here can no longer be stated accurately, **delete it rather than letting it age.** An
 absent line costs a reader nothing; a stale one costs them trust in every other line.
 
-## Current status — 2026-12-03
+## Current status — 2026-12-04
 
+- Package 0.3.0 includes the explicit NFS reference, paired and admission evidence paths.
+  A version heading describes prepared contents; publication requires its Git tag and GitHub release.
 - The hardware-verified five-gate reference uses local NVMe. The
   [README scope table](../README.md#scope--what-is-verified-today) distinguishes the verified
   local paths from the limited NFS/RDMA checkpoints. Known limits and planned work are

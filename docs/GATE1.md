@@ -11,7 +11,7 @@ recorded configuration and normalizes observations; `report` judges them. The op
 `kvprobe gate1` commands are a separate [NVMe observation route](#optional-nvme-walkthrough).
 
 For the NFS/RDMA Gate 1-only adapter, use the [reference path](NFS-RDMA-EXPERIMENTAL.md) to ingest
-qualified retained originals and report the verdict. It is available on main and unreleased;
+qualified retained originals and report the verdict. It is included in package 0.3.0;
 live producer setup guidance remains follow-up work. It uses NFS-service evidence rather than
 the local block-device counter used in this walkthrough.
 
