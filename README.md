@@ -66,8 +66,8 @@ A gate passes when its **measurement is valid**. What the measurement found is t
 
 | Gate | Question | Valid measurement requires | Result |
 |---|---|---|---|
-| **1 · Serving Tier Verification** | Did the intended tier actually serve each request's KV data? | Correct output and expected bytes on evidence filtered to the tier's device; weak evidence is `UNPROVEN` | Establishes whether any performance statement is allowed |
-| **2 · Single-hit retrieval break-even** | Under a guaranteed hit, does retrieval beat recompute? | Matched tier and recompute runs on Gate 1-verified requests | Context range where retrieval wins or loses |
+| **1 · Serving Tier Verification** | Did the intended tier actually serve each request's KV data? | Correct output and expected bytes at the declared tier scope: device-filtered local evidence or qualified NFS-service originals; weak evidence is `UNPROVEN` | Establishes whether any performance statement is allowed |
+| **2 · Single-hit retrieval break-even** | Under a guaranteed hit, does retrieval beat recompute? | Matched tier and recompute runs on Gate 1-verified requests | Observed retrieval wins or loses; a context range needs a sweep |
 | **3 · Admission cost** | How many realized reuse attempts repay storing an entry? | Measured store cost and every reuse outcome retained and classified | Economical, not economical, or indeterminate for the workload |
 | **4 · Capacity justification** | Is the lower tier reached when the tier above it is full? | Working-set sweep with every retrieval classified | Whether the tier serves overflow beyond upper-tier capacity |
 | **5 · Operating envelope** | Up to what load does the tier still serve every request? | Declared load levels with correctness and per-level tier evidence | Last validated load level with complete target-tier service |
@@ -114,8 +114,9 @@ python3 -m kvprobe report examples/evidence/pass-all-attempts.json
 ```
 
 `report` validates the normalized evidence contract and applies the gates. A `FAIL` or `UNPROVEN`
-gate withholds performance readings; integrity findings remain visible. Bundled examples show the
-contract and are not benchmark results. See [Evidence and report format](docs/EVIDENCE.md).
+gate withholds performance readings; integrity findings remain visible. Bundled examples include
+synthetic inputs and sanitized measurement evidence; their provenance and run-specific limits are listed in [the example inventory](examples/README.md). See
+[Evidence and report format](docs/EVIDENCE.md).
 
 ### 3. Run the reference measurements
 

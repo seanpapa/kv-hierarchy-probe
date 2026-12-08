@@ -17,7 +17,7 @@ the local block-device counter used in this walkthrough.
 
 ## 1. Read a verdict without a GPU
 
-From the repository root, run these three synthetic examples, one command at a time:
+From the repository root, run these three bundled examples, one command at a time:
 
 ```bash
 python3 -m kvprobe report examples/evidence/gate1-pass-filtered-counter.json
@@ -43,8 +43,10 @@ Gate 2 Single-hit retrieval break-even: PASS — retrieval and recompute were me
 
 **All three commands exit 1.** In the first example, Gates 3–5 were not supplied, so the whole
 report remains `PARTIAL` despite Gate 1 passing. The other examples exit 1 for their actual
-`UNPROVEN` or `FAIL` verdict. These are report verdicts, not CLI crashes. Synthetic examples
-demonstrate the contract; your host needs its own controlled run.
+`UNPROVEN` or `FAIL` verdict. These are report verdicts, not CLI crashes. The filtered and
+unfiltered counter cases are sanitized measured evidence; the phantom-tier case is synthetic.
+See [the example inventory](../examples/README.md) for provenance. None validates your current host;
+it needs its own controlled run.
 
 <a name="fast-path-produce-four-reviewable-items"></a>
 
@@ -168,6 +170,18 @@ On the single-GPU POSIX runbook path, Gate 5 is also available. Gates 3 and 4 ne
 GDS/second-GPU setup, so that path still ends `PARTIAL`; see [host shapes](../scripts/README.md#preparing-a-host).
 
 ## Other evidence routes and diagnostics
+
+For retained NFS/RDMA reference originals, select the explicit adapter for the evidence collected:
+
+| Adapter | Evidence version | Gates assessed | Guide |
+|---|---|---|---|
+| `nfs-reference` | 0.4.0 | G1 | [Reference originals](NFS-RDMA-EXPERIMENTAL.md) |
+| `nfs-paired` | 0.5.0 | G1–G2 | [Paired first-output comparison](NFS-PAIRED-QUICKSTART.md) |
+| `nfs-admission` | 0.6.0 | G1–G3 | [Admission and every planned attempt](NFS-ADMISSION-EXPERIMENTAL.md) |
+
+These paths use qualified NFS-service evidence rather than a local target-device filter. They do
+not upgrade older captures, establish server SSD/media service or support NFS G4/G5. Even supported
+gates all passing leaves the overall result PARTIAL and performance claims suppressed.
 
 The reference `g2`, `g3` and `g4` producers use host-wide `nvidia-fs` counters. Preserve their
 declared scope; the controlled g5 path above supplies the device-filtered request observations.

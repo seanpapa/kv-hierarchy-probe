@@ -38,10 +38,10 @@ cannot distinguish a colocated execution topology from a component observed insi
 service.
 
 The current reporter validates required evidence semantics, configuration bindings, and five gates.
-It does not run the full JSON Schema, emit a profile-specific claim scope, or enforce one. In
-particular, an added top-level `measurement_profile` is ignored by the current reporter and does not
-change its verdict. Human review must therefore prevent a v0.3 PASS from being presented as proof
-of an end-to-end disaggregated path.
+It does not run the full JSON Schema, emit a profile-specific claim scope, or enforce one. For local
+0.3.x evidence, an added top-level `measurement_profile` is ignored and does not change its verdict. The NFS 0.4.0–0.6.0 readers instead refuse unknown top-level fields; none
+implements a measurement-profile claim. Human review must therefore prevent a v0.3 PASS from being
+presented as proof of an end-to-end disaggregated path.
 
 Product release versions, evidence-schema versions, and measurement profiles are independent. A
 future schema for the `disaggregated_path` profile must make `measurement_profile` explicit, encode
@@ -68,7 +68,7 @@ adapter and explicitly reviewed configuration. See [VERSIONING](VERSIONING.md) f
 
 ## Producing evidence from a run
 
-`kvprobe ingest` normalizes the four run shapes this repository produces into `0.3.2`, and takes
+The default `kvprobe ingest --adapter legacy` normalizes four local run shapes into `0.3.2`, and takes
 as many of them as you have — one document can carry every gate that was measured:
 
 ```bash
@@ -382,6 +382,11 @@ statuses are unchanged. `--no-readings` restores the claim-only report. JSON add
 a separate `readings` object; the assessment API and `demo` are unchanged.
 `--readings` is accepted as the default.
 
+This numeric-readings implementation covers local 0.3.x evidence. For NFS 0.4.0, 0.5.0 and
+0.6.0, `compute_readings` returns every metric as `not_measured`; even integrity readings are
+not computed for these envelopes. The NFS gate findings are still evaluated by their separate
+contracts, with performance claims suppressed.
+
 **Any non-PASS verdict withholds every performance reading.** The core rule reaches the
 readings, not only the `performance` object: when the verdict is not `PASS`, the
 report heads the block with that verdict and returns no bandwidth, saving,
@@ -410,9 +415,11 @@ never produced one.
   the harness's recorded count. Zero-request levels are unmeasured. Comparing
   this with a framework hit ratio requires matching populations and intervals;
   their difference alone does not prove phantom hits.
-- Saving: median recompute TTFT minus median retrieval TTFT. Speedup is the
-  ratio of these medians. Repay reuses = store cost / positive saving;
-  nonpositive saving yields `never`. Margin = expected reuses / repay reuses;
+- Saving per hit: median recompute TTFT minus median retrieval TTFT. Speedup is the
+  ratio of these medians. Repay reuses uses `realized_reuse_saving_s` when recorded,
+  so every classified admission attempt contributes; otherwise the diagnostic reading uses
+  the median hit saving. Nonpositive repayment saving yields `never`. The fallback formula
+  does not make a successful-samples-only Gate 3 block pass. Margin = expected reuses / repay reuses;
   zero repay leaves margin unmeasured rather than dividing by zero.
 
 Each metric includes a sample count (`n`), status, unit and grade. Timing-based

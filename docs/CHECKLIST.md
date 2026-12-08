@@ -6,6 +6,10 @@ This is the execution companion to the long-form
 [`METHOD.md`](METHOD.md); [`FAILURE-CATALOG.md`](FAILURE-CATALOG.md) explains how each check can
 produce a plausible but false result.
 
+The run commands below target the local reference stack. NFS uses explicit retained-originals
+adapters for G1 (0.4.0), paired G1–G2 (0.5.0) or admission G1–G3 (0.6.0); see
+[the evidence routes](GATE1.md#other-evidence-routes-and-diagnostics). NFS G4/G5 remain unsupported.
+
 Each gate states **what must be true** — that part is stack-agnostic — and then names the script
 that carries it **here**. Preconditions, environment variables and commands live in
 [`../scripts/README.md`](../scripts/README.md) and are not repeated in this document.
@@ -77,7 +81,9 @@ preflight is not a capture-ready signal or a completed checklist.
 - [ ] **Counter scope:** verify the chosen counter is enabled and covers the intended
       device/path. **Producer and operator responsibility:** `kvprobe ingest` records provider
       evidence and `kvprobe/report.py` checks eligibility; a counter not filtered to the
-      tier's device leaves Gate 1 `UNPROVEN`. The per-device cgroup counter is filtered.
+      tier's device leaves local Gate 1 `UNPROVEN`. Review the actual scope, not only the
+      producer's filtered flag. Explicit NFS evidence uses qualified service originals and keeps
+      the local device-filter flag false; a local device filter is not its acceptance rule.
 - [ ] **Isolation:** check for competing activity that could contaminate the interval.
       **Operator/setup responsibility:** not a universal automated isolation guarantee.
 
@@ -120,8 +126,10 @@ write succeeded or every write failed.
 
 **Run:** `bash scripts/g2_context_sweep.sh setup` — read `gate.txt` and `backend-init.txt` before measuring — then `measure`, `collect`. Order-randomized repeats: `scripts/g5_controlled_kv_experiment.sh randomized`.
 
-- [ ] Both arms fitted as lines: fixed cost + per-token cost, across a context sweep.
-- [ ] The crossing with the recompute line is reported **with its concurrency and hit assumption.**
+- [ ] Matched retrieval/recompute observations are valid under the recorded configuration.
+- [ ] For a context-range claim, fit both arms across a context sweep and report the crossing
+      **with its concurrency and hit assumption**. A normalized median comparison or one-context
+      paired NFS result alone does not establish a crossing.
 
 **Pass:** both arms measured under one configuration on Gate 1-verified requests.
 **Result:** where your workload's context lengths sit against the crossing — above it offloading
@@ -144,11 +152,15 @@ select which latency samples survive.
 - [ ] No `unattributed` attempt remains; otherwise Gate 3 is `UNPROVEN`.
 - [ ] **Break-even reuse count** = mean admission cost ÷ mean realized reuse saving
       across all attempts. Positive saving is credited only to target-tier hits;
-      negative cost from slow non-target outcomes remains.
+      negative realized saving from slow non-target outcomes remains.
 
-**Pass:** Gate 2's target-tier saving is established and every Gate 3 attempt is classified.
+**Pass:** Gate 2's tier-verified comparison is valid and every planned admission attempt meets
+its contract's validity and classification requirements. Positive saving is not required;
+a valid nonpositive saving yields `NOT_ECONOMICAL`.
 Fallback and absent-store observations are valid economic outcomes, not reasons to drop a row.
-Host-wide counters still prove presence, not target-device exclusivity.
+Host-wide counters still prove presence, not target-device exclusivity. These outcome categories
+belong to the local contract; NFS admission qualifies a narrower target-tier route and leaves
+unknown non-target routes UNPROVEN.
 **Result:** `ECONOMICAL` or `NOT_ECONOMICAL` from the declared expected reuse count;
 `UNPROVEN` leaves the economic decision indeterminate.
 **Trap:** computing repayment from successful hits only. That answers the optimistic case, not the

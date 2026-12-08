@@ -4,6 +4,20 @@ The public history of this repository starts at its first release. Development b
 in a private repository; the first entry summarizes what that work produced rather than reproducing
 its commit history. Data-contract versions are listed in [docs/VERSIONING.md](docs/VERSIONING.md).
 
+## Unreleased
+
+### Documentation
+
+- Include admission evidence 0.6.0 in the first-visit report inputs and distinguish the default
+  local ingest path from explicit NFS adapters. Correct NFS provider/profile descriptions.
+- Separate local device-filter evidence from qualified NFS-service evidence, and local context
+  sweep analysis from median or paired first-output comparisons. NFS G4/G5 remain unsupported.
+- Clarify that valid unfavorable admission economics can pass Gate 3, and that local repayment
+  readings use recorded all-attempt saving when available. NFS numeric readings remain unmeasured.
+- Label the Gate 1 examples by their actual measured/synthetic provenance.
+
+Only Markdown changes; behavior, schemas, data-contract versions and package version are unchanged.
+
 ## 0.3.0 — 2026-12-04
 
 This minor version adds explicit NFS/RDMA reference evidence paths: 0.4.0 for Gate 1,

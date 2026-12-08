@@ -143,7 +143,7 @@ request is correct and its bytes are within tolerance. Retain every invalid or
 unverifiable row; the report suppresses the claim instead of allowing a result
 to be rescued by omission.
 
-Useful evidence classes:
+Useful evidence classes for the local block-device contract:
 
 | Class | Rule | Meaning |
 |---|---|---|
@@ -151,6 +151,11 @@ Useful evidence classes:
 | `UNPROVEN` | no measured violation, but counter scope/granularity/confidence is insufficient | retain the observation; suppress the performance claim |
 | `FAIL` — zero/short | target-tier request moved zero or fewer bytes than tolerance | measured disagreement; resident service, miss, fallback or partial storage requires separate diagnosis |
 | `FAIL` — excess | filtered target-device bytes exceed tolerance | contamination, amplification or an incorrect byte policy must be resolved |
+
+The explicit NFS contracts instead qualify mount-scoped service originals and keep the local
+`target_device_filtered` flag false. Their supported gates and remaining limitations are in
+[the NFS reference guide](NFS-RDMA-EXPERIMENTAL.md); a local device-filter requirement is not
+applied to these service-scoped envelopes.
 
 **Fails when:** a measured violation occurs. Evidence that is merely too weak is `UNPROVEN`,
 not `FAIL`. Framework logs or engine "stored"/throughput counters alone cannot establish Gate 1.
@@ -167,11 +172,18 @@ number that follows.
 **Asks:** Under a guaranteed hit at fixed concurrency, where does the tier's retrieval line cross
 the recompute line?
 
-**How:** Fit both lines from the context sweep (§2). Report the crossing and the advantage curve
-beyond it, each with the concurrency and hit assumption stated.
+**How:** Collect matched context points with the local sweep scripts, then fit both lines (§2)
+as a separate analysis step, stating concurrency and hit assumptions. The current scripts output
+per-context medians, savings and speedups, not fitted coefficients or an automatic crossing.
+The normalized local reporter compares recorded retrieval/recompute TTFT medians; it does not
+fit those lines. The explicit NFS paired path compares
+qualified application-first-output originals at one declared context, not a crossover curve.
+See [paired NFS reports](NFS-PAIRED-QUICKSTART.md).
 
-**Passes when:** both lines were measured under one configuration on tier-verified requests (Gate 1
-`PASS`). If Gate 1 did not pass, the timings do not measure the tier and Gate 2 is `UNPROVEN`.
+**Passes when:** matched retrieval and recompute timings are valid and tier-verified (Gate 1
+`PASS`). A faster result is not required. Missing/unsupported comparison evidence remains
+`SKIP_UNSUPPORTED`; supplied timings with available but non-PASS Gate 1 evidence cannot pass G2.
+A line crossing requires the separate context-sweep analysis.
 
 **Reports:** whether retrieval beats recompute at your context lengths. Below the crossing the tier
 costs more than recompute, no matter how fast the device is — the result says offloading efficiency
@@ -194,7 +206,7 @@ unsupported, so G1–G3 PASS is PARTIAL with claims suppressed. Start with the
 
 **Asks:** How many times must an entry be reused before writing it into the tier pays for itself?
 
-**How:** For each fresh entry, measure the cold-store TTFT, apply the declared eviction pressure,
+**How (local reference):** For each fresh entry, measure the cold-store TTFT, apply the declared eviction pressure,
 and then execute one reuse attempt. Keep the pair regardless of outcome. Classify it as
 `target_tier`, `fallback`, `store_unattributed`, or `unattributed`; never delete a slow or failed
 attempt from the economic calculation. For a verified target-tier hit, realized saving is recompute
@@ -215,12 +227,16 @@ the counters to classify outcomes, while every measured latency remains in the r
 Where anything else on the host issues cuFile I/O, read the classification as presence, not
 target-device exclusivity.
 
-**Passes when:** Gate 2 established the target-tier benefit and every requested Gate 3 attempt was
-retained and classified. A fallback or a store with no observed write does not fail the measurement;
+**Passes when:** Gate 2 established a valid tier-verified comparison and the admission evidence
+retains and qualifies every planned attempt. A positive saving is not required: valid nonpositive
+saving is `PASS / NOT_ECONOMICAL`, not a failed measurement. In the local all-attempt contract,
+a fallback or a store with no observed write does not fail the measurement;
 it reduces realized saving. An `unattributed` attempt makes Gate 3 `UNPROVEN` because its economic
 effect is measured but its path cannot be classified. A block that keeps successful samples only — a
 store cost without the per-attempt outcomes — is also `UNPROVEN`: the attempts it left out are
-missing from the economics, so it does not show the realized decision.
+missing from the economics, so it does not show the realized decision. The NFS admission contract
+has a narrower qualified target-tier route; unknown non-target routes remain UNPROVEN rather than
+inheriting the local fallback classification.
 
 **A held staging pool can raise the reuses needed.** A staging pool still held by the serving stack
 can leave a store without an observed write ([FAILURE-CATALOG §13](FAILURE-CATALOG.md#staging-buffer-full)).
@@ -236,7 +252,7 @@ expected reuse count remains a workload input stated before measurement, not som
 from the run.
 
 Together, Gate 2 (retrieval break-even) and Gate 3 (admission cost, expected reuse) form the
-**admission rule** — Gate 2 establishes the verified hit benefit; Gate 3 discounts it by the actual
+**admission rule** — Gate 2 establishes the verified hit comparison; Gate 3 accounts for the actual
 mix of hits and fallbacks and adds the write cost. Gate 2 alone is not that rule.
 
 ### Gate 4 — Capacity justification
@@ -387,12 +403,16 @@ One concept, one term — in scripts, prose, and any talk built on this procedur
 | Gate | Scripted | Where |
 |---|---|---|
 | 1 — Serving Tier Verification | ✅ each producer records path-specific request evidence; `ingest` normalizes it and `report` applies the current verdict contract. A `FAIL` or `UNPROVEN` Gate 1 suppresses the whole performance claim; raw rows remain auditable | producers + `ingest` + `report`; optional `gate1` NVMe CLI is separate |
-| 2 — Single-hit retrieval break-even | ✅ line fit + crossing from the context sweep | `g2_context_sweep.*` |
+| 2 — Single-hit retrieval break-even | ✅ matched context-point timings and per-context medians/saving/speedup; line fitting and crossing are separate analysis | `g2_context_sweep.*` |
 | 3 — Admission cost | ✅ store cost per entry → break-even reuse count | `g3_admission_cost.*` |
 | 4 — Capacity justification | ✅ working-set sweep → DRAM→NVMe crossover | `g4_capacity_sweep.*` |
 | 5 — Operating envelope | ✅ concurrency sweep with per-request correctness and per-batch tier-byte checks | `g5_controlled_kv_experiment.*` |
 
-All five gates now ship as scripts. A 2026-09-25 four-arm reference capture covers the current
+This table describes the local reference scripts. The scripts do not fit lines; the normalized
+reporter uses recorded medians. Explicit NFS adapters separately assess G1 (0.4.0), G1–G2 (0.5.0) or
+G1–G3 (0.6.0); NFS G4/G5 remain unsupported. See the [Gate 1 evidence routes](GATE1.md#other-evidence-routes-and-diagnostics).
+
+All five local gates have reference scripts. A 2026-09-25 four-arm reference capture covers the current
 `transport/english-v1` workload; it passed 600/600 correctness checks (expected value present in the completion) and controlled-interval
 expected-byte corroboration checks. Its counters predate the per-device reader and are not
 target-device filtered, so its Gate 1 reads `UNPROVEN`, not PASS. The newer gate 3 and gate 4 scripts have produced attributed results and were
@@ -437,9 +457,10 @@ are. `backend-init.txt` must contain a `GdsBackend` line or `setup` aborts.
 
 ### Gate 2 — the two lines
 
-Both arms are fitted as `fixed + per-token`, and the crossing is where the tier starts paying.
-Read the `mult` column as a curve, not a headline: it is small near the crossing and grows with
-context, which is the point of reporting a line instead of one multiple.
+Fit both arms as `fixed + per-token` in a separate analysis if a crossover claim is needed.
+The current sweep summary contains per-context TTFT medians, speedup and saving, not fitted
+coefficients or a crossing. Read the `mult` column across the measured contexts rather than
+promoting one favorable point into a context-range claim.
 
 ### Gate 3 — admission cost
 
@@ -450,7 +471,7 @@ attempts[].outcome  admission_cost_s  realized_reuse_saving_s  attempt_counts
 **No requested attempt is dropped from repayment.** Each store/reuse pair remains in raw evidence.
 Target-tier hits, fallbacks, and store-unattributed attempts all contribute their actual latency;
 only verified target-tier hits may contribute positive saving, while non-target penalties remain;
-only an `unattributed` path prevents a valid Gate 3 verdict. The normalized block records
+an `unattributed` path prevents a valid local Gate 3 verdict even when the other requirements hold. The normalized block records
 `calculation_basis: all_attempts`, the mean realized saving, and counts that must add up to every
 attempt. Break-even reuse count = mean admission cost ÷ mean realized reuse saving.
 
