@@ -272,6 +272,8 @@ sweep exceeded that capacity and this tier served nothing: entries spilled but t
 serve them, with or without counts. If the sweep exceeded that capacity and this tier served
 at least one retrieval, classification counts are also required to pass. Without them the
 evidence does not show how much of the overflow it served, and the gate is `UNPROVEN`.
+For compatibility, a supported sweep that never overflowed can pass without classification
+counts; its finding is only that necessity was not shown, not a quantified overflow result.
 
 **Reports:** whether the tier was needed. While the tier above always has room, this tier is never the
 best choice — it is slower than the tier above and adds only operational risk; the result says its

@@ -180,7 +180,8 @@ and `retrievals` records show whether that entry's store wrote anything.
 **Pass:** every retrieval in the sweep classified (tier above, this tier, or miss). **Fail:** the tier
 above overflowed and this tier served nothing, with or without counts. **Unproven:** the tier
 above overflowed and this tier served at least one retrieval, but classification counts were not
-recorded.
+recorded. A legacy supported sweep that never overflowed can pass without those counts;
+that finding does not establish a need for the lower tier.
 **Result:** whether there is a region where the tier above cannot hold the working set and this
 tier serves it — or its necessity is not shown for this workload.
 **Trap:** judging a storage tier against DRAM speed. Past the capacity boundary it competes with
