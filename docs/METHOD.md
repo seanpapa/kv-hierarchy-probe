@@ -181,9 +181,10 @@ qualified application-first-output originals at one declared context, not a cros
 See [paired NFS reports](NFS-PAIRED-QUICKSTART.md).
 
 **Passes when:** matched retrieval and recompute timings are valid and tier-verified (Gate 1
-`PASS`). A faster result is not required. Missing/unsupported comparison evidence remains
-`SKIP_UNSUPPORTED`; supplied timings with available but non-PASS Gate 1 evidence cannot pass G2.
-A line crossing requires the separate context-sweep analysis.
+`PASS`). A faster result is not required. For local 0.3.x evidence, an explicitly unsupported
+comparison section yields `SKIP_UNSUPPORTED`. In the NFS paired/admission paths, a missing
+planned pair instead leaves Gate 2 `UNPROVEN`. Supplied timings with available but non-PASS
+Gate 1 evidence cannot pass G2. A line crossing requires the separate context-sweep analysis.
 
 **Reports:** whether retrieval beats recompute at your context lengths. Below the crossing the tier
 costs more than recompute, no matter how fast the device is — the result says offloading efficiency
