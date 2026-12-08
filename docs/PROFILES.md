@@ -40,8 +40,11 @@ Before a 1.0 release, generality work should make the existing boundary portable
 
 1. Define a point-at-an-existing-endpoint adapter contract. Serving-stack bring-up remains outside
    the probe.
-2. Extend attribution providers beyond the two implemented (`nvidia_fs`, `cgroup_blk`) to transport/RDMA and object counters.
-3. Derive KV geometry from the serving configuration, with a checked manual override.
+2. Extend beyond local `nvidia_fs` / `cgroup_blk` and the implemented NFS-service
+   `nfs_mountstats` provider. NFS has qualified reference G1–G3 paths, not general transport/RDMA
+   or object-store qualification; those attachments still need their own evidence adapters.
+3. Bind geometry to the actual serving runtime. `kvprobe geometry` already reads model configs
+   or explicit dimensions and runtime inputs; it does not discover the live serving configuration.
 4. Separate the current run-shape-specific ingest code from a generic run-to-evidence adapter
    contract.
 5. Produce the same five-gate report with another backend and, where possible, another serving
@@ -125,7 +128,7 @@ Product releases, evidence schemas, and measurement profiles have separate versi
 | Dimension | Example | Meaning |
 |---|---|---|
 | Product release | `kv-hierarchy-probe 1.x`, `2.x` | Shipped features and claim boundary |
-| Evidence schema | current `0.3.2`, later versions | Machine-readable document contract |
+| Evidence schema | default local `0.3.2`; explicit NFS `0.4.0`, `0.5.0`, `0.6.0` | Machine-readable document contract, separate from package versions |
 | Measurement profile | proposed `component_tier`, `disaggregated_path` | Unit of claim and mandatory evidence |
 | Execution topology | proposed `colocated`, `disaggregated` | Whether prefill and decode share a worker group |
 | Cache scope | proposed `single_domain`, `multi_domain` | Number and placement of cache domains in scope |
@@ -137,8 +140,8 @@ domain, while a service can run multiple colocated replicas with multiple cache 
 
 - Evidence v0.3 has no `measurement_profile` property. Its JSON Schema sets top-level
   `additionalProperties: false`, so a document containing that property violates the schema.
-- `kvprobe report` currently performs partial manual validation rather than running the full JSON
-  Schema. It accepts and ignores an unknown top-level `measurement_profile`, then assesses
+- For local v0.3 evidence, `kvprobe report` performs partial manual validation rather than running
+  the full JSON Schema. It accepts and ignores an unknown top-level `measurement_profile`, then assesses
   configuration bindings and the five gates without emitting a profile-specific claim scope.
 - Both statements above are pinned by
   [`tests/test_profiles_boundary.py`](../tests/test_profiles_boundary.py): the schema stays closed
@@ -148,6 +151,10 @@ domain, while a service can run multiple colocated replicas with multiple cache 
 - The component-tier boundary is inferred from the information v0.3 can represent. Preventing a
   v0.3 PASS from being described as a complete disaggregated-path PASS is currently an editorial
   and review rule. V0.3 does not encode enough information to assert an execution topology.
+
+The NFS 0.4.0–0.6.0 envelopes also define no measurement profile. Their readers refuse unknown
+top-level fields, including `measurement_profile`, rather than implementing profile enforcement.
+Neither the local nor NFS path verifies a complete disaggregated service.
 
 ### Required when the disaggregated-path schema is designed
 
