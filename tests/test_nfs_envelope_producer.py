@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Dry run of the M7 producer path with synthetic hooks; nothing is measured.
+"""Dry run of the envelope producer path with synthetic hooks; nothing is measured.
 
 The engine, /proc counters and host hooks are fakes. Every policy here uses
 ``synthetic`` provenance, so the strongest possible result is

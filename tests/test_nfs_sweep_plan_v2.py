@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Reading the G4 capacity plan version 0.2.0 (step-4 P3 finding); synthetic only.
+"""Reading the G4 capacity plan version 0.2.0; synthetic only.
 
-The reviewed G4 package writes capacity plans as ``0.2.0-experimental``: the
+Capacity plan version ``0.2.0-experimental`` is the
 0.1.0 schema with up to 256 entries per plan and per working set. The SDK
 reads both versions and still writes only 0.1.0.
 """

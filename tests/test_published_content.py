@@ -7,16 +7,21 @@ there. Text files must not carry a home or user path, a non-documentation
 IPv4 address or a real e-mail address. Loopback, ``0.0.0.0`` and the RFC 5737
 documentation ranges are allowed, as are example and GitHub noreply mail
 domains. Host names are not checked here; they are reviewed before release.
+
+A directory that holds a file named ``.unpublished`` is left out of the
+checks, with everything below it, and links into it count as broken. The
+published tree carries no such marker, so there every file is checked.
 """
 
 # Standard
 from pathlib import Path
 import re
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-#: Directories that are not published from this tree.
-UNPUBLISHED = ("docs/design",)
+#: Marker file: its directory and everything below it are not published.
+MARKER = ".unpublished"
 SKIP_PARTS = {".git", "__pycache__", ".venv", "build", "dist"}
 TEXT_SUFFIXES = (".py", ".md", ".json", ".toml", ".yml", ".yaml", ".txt", ".sh")
 LINK = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)\)")
@@ -33,16 +38,46 @@ MAIL_OK = re.compile(r"^(?:example\.(?:com|org|net)|users\.noreply\.github\.com)
 HOME = re.compile(r"/(?:Users|home)/[A-Za-z0-9._-]+")
 
 
-def published(suffixes: tuple[str, ...]) -> list[Path]:
-    """Files of the given suffixes that this tree publishes."""
+def unpublished_dirs(root: Path) -> list[str]:
+    """Directories under ``root`` (POSIX, relative) that hold a ``MARKER`` file.
+
+    Args:
+        root: Tree to search.
+
+    Returns:
+        Sorted relative directory paths; empty when no marker exists.
+    """
+    return sorted(
+        m.parent.relative_to(root).as_posix()
+        for m in root.rglob(MARKER)
+        if m.is_file() and not SKIP_PARTS & set(m.relative_to(root).parts)
+    )
+
+
+def is_unpublished(rel: str, dirs: list[str]) -> bool:
+    """Whether the relative path ``rel`` is one of ``dirs`` or lies below one."""
+    return any(d == "." or rel == d or rel.startswith(d + "/") for d in dirs)
+
+
+def published(suffixes: tuple[str, ...], root: Path = ROOT) -> list[Path]:
+    """Files of the given suffixes that the tree at ``root`` publishes.
+
+    Args:
+        suffixes: File-name endings to include.
+        root: Tree to list; defaults to this checkout.
+
+    Returns:
+        Sorted files outside build/VCS directories and marked directories.
+    """
+    dirs = unpublished_dirs(root)
     found = []
-    for path in sorted(ROOT.rglob("*")):
-        rel = path.relative_to(ROOT).as_posix()
+    for path in sorted(root.rglob("*")):
+        rel = path.relative_to(root).as_posix()
         if (
             path.is_file()
             and path.name.endswith(suffixes)
-            and not SKIP_PARTS & set(path.relative_to(ROOT).parts)
-            and not any(rel == d or rel.startswith(d + "/") for d in UNPUBLISHED)
+            and not SKIP_PARTS & set(path.relative_to(root).parts)
+            and not is_unpublished(rel, dirs)
         ):
             found.append(path)
     return found
@@ -72,8 +107,18 @@ def anchors(text: str) -> set[str]:
     return found
 
 
-def broken_links(path: Path) -> list[str]:
-    """Relative links in one Markdown file that do not resolve."""
+def broken_links(path: Path, root: Path = ROOT) -> list[str]:
+    """Relative links in one Markdown file that do not resolve.
+
+    Args:
+        path: Markdown file inside ``root``.
+        root: Tree the links must stay in; defaults to this checkout.
+
+    Returns:
+        ``name:line target`` for each link that leaves ``root``, points at a
+        missing or unpublished file, or names a missing anchor.
+    """
+    dirs = unpublished_dirs(root)
     problems, fence = [], False
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if line.lstrip().startswith("```"):
@@ -85,15 +130,11 @@ def broken_links(path: Path) -> list[str]:
             name, _, anchor = target.partition("#")
             resolved = (path.parent / name).resolve() if name else path
             rel = (
-                resolved.relative_to(ROOT).as_posix()
-                if ROOT in resolved.parents
+                resolved.relative_to(root).as_posix()
+                if root.resolve() in resolved.parents
                 else ""
             )
-            if name and (
-                not rel
-                or not resolved.exists()
-                or any(rel == d or rel.startswith(d + "/") for d in UNPUBLISHED)
-            ):
+            if name and (not rel or not resolved.exists() or is_unpublished(rel, dirs)):
                 problems.append("%s:%d %s" % (path.name, number, target))
             elif anchor and resolved.suffix == ".md" and resolved.is_file():
                 if anchor.lower() not in anchors(resolved.read_text(encoding="utf-8")):
@@ -149,6 +190,46 @@ class PublishedContentTests(unittest.TestCase):
         self.assertEqual(
             anchors('## <a name="n"></a>Title\n## Title\n'), {"n", "title", "title-1"}
         )
+
+
+class MarkerTests(unittest.TestCase):
+    """A ``.unpublished`` marker hides its directory; nothing else is hidden."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name).resolve()
+        (self.root / "docs/notes").mkdir(parents=True)
+        (self.root / "docs/notes/n.md").write_text("notes\n")
+        (self.root / "docs/a.md").write_text("[n](notes/n.md)\n")
+
+    def test_without_a_marker_every_file_is_published(self) -> None:
+        names = [
+            p.relative_to(self.root).as_posix() for p in published((".md",), self.root)
+        ]
+        self.assertEqual(names, ["docs/a.md", "docs/notes/n.md"])
+        self.assertEqual(unpublished_dirs(self.root), [])
+        self.assertEqual(broken_links(self.root / "docs/a.md", self.root), [])
+
+    def test_marker_hides_its_directory_and_breaks_links_into_it(self) -> None:
+        (self.root / "docs/notes" / MARKER).write_text("")
+        names = [
+            p.relative_to(self.root).as_posix() for p in published((".md",), self.root)
+        ]
+        self.assertEqual(names, ["docs/a.md"])
+        self.assertEqual(unpublished_dirs(self.root), ["docs/notes"])
+        self.assertEqual(
+            broken_links(self.root / "docs/a.md", self.root), ["a.md:1 notes/n.md"]
+        )
+
+    def test_a_directory_named_like_the_marker_is_not_a_marker(self) -> None:
+        (self.root / "docs/notes" / MARKER).mkdir()
+        self.assertEqual(unpublished_dirs(self.root), [])
+
+    def test_is_unpublished_matches_whole_path_segments(self) -> None:
+        self.assertTrue(is_unpublished("docs/notes", ["docs/notes"]))
+        self.assertTrue(is_unpublished("docs/notes/x.md", ["docs/notes"]))
+        self.assertFalse(is_unpublished("docs/notes2/x.md", ["docs/notes"]))
 
 
 if __name__ == "__main__":

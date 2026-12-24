@@ -1,6 +1,6 @@
 # Experimental five-gate family binding
 
-Integration step 3, first part. `kvprobe.nfs_family_binding.bind_family_runs`
+`kvprobe.nfs_family_binding.bind_family_runs`
 takes one retained run per Gate, re-reads each with that Gate's own assessor,
 and checks that all of them belong to one frozen
 [family contract](NFS-FAMILY-CONTRACT-EXPERIMENTAL.md) and one execution plan.
@@ -82,5 +82,6 @@ A slow G2 retrieval or a G3 `NOT_ECONOMICAL` result is a measured result in
 ## Decided elsewhere
 
 - How the Gate decisions, separation and economics combine into `overall`:
-  [family report](NFS-FAMILY-REPORT-EXPERIMENTAL.md) (decisions F2, F3).
-- A normalized evidence version dispatched by `kvprobe report`: step 5 (F1).
+  [family report](NFS-FAMILY-REPORT-EXPERIMENTAL.md).
+- A normalized evidence version dispatched by `kvprobe report`: planned with
+  a public producer.

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Experimental G1-G3 role plans and Gate session separation (integration step 2).
+"""Experimental G1-G3 role plans and Gate session separation.
 
 A role plan binds one Gate's attempts to a frozen family contract: which
 entries exist, which roles run, the workload sizes and cost boundary decided
@@ -412,7 +412,7 @@ def derived_sweep_specification(
     }
 
 
-# Gate separation (S5) --------------------------------------------------------
+# Gate separation -------------------------------------------------------------
 
 
 def validate_execution_plan(
@@ -598,7 +598,7 @@ def _serving_processes(record: dict[str, Any]) -> list[tuple[str, dict | None]]:
 def verify_gate_separation(
     plan: dict[str, Any], contract: dict[str, Any], records: list[dict[str, Any]]
 ) -> dict[str, Any]:
-    """Check from observed session records that each Gate ran fresh (S5).
+    """Check from observed session records that each Gate ran fresh.
 
     Args:
         plan: Written execution plan.

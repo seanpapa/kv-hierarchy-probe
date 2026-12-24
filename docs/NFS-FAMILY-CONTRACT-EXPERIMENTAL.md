@@ -1,8 +1,8 @@
 # Experimental NFS five-gate family contract
 
 `kvprobe.nfs_family_contract` fixes, before any integrated run, what Gates 1–5
-share and how each role prepares the cache. It is step 1 of the five-gate
-integration. It declares and compares only: it runs no workload, reads no
+share and how each role prepares the cache, before the Gates of one family
+are run. It declares and compares only: it runs no workload, reads no
 evidence 0.4.0/0.5.0/0.6.0 and produces no Gate verdict.
 
 Why a contract first: earlier Gate results come from different conditions.

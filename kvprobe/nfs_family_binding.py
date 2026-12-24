@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Experimental five-gate family binding of re-verified Gate runs (integration step 3).
+"""Experimental five-gate family binding of re-verified Gate runs.
 
 Each Gate's retained originals are re-read by that Gate's own assessor; a
 saved verdict string is never imported. The digests that tie a run to the
@@ -83,7 +83,7 @@ def _envelope_reverifier(run: dict[str, Any]) -> dict[str, Any]:
 
 
 def _capacity_reverifier(run: dict[str, Any]) -> dict[str, Any]:
-    """G4: the SDK port of the reviewed reader (F5; identity per F5-1 (b))."""
+    """G4: this package's capacity reader (source identity from the snapshot)."""
     config, packet = run.get("model_config"), run.get("serving_input")
     return read_g4(
         Path(run["originals"]),

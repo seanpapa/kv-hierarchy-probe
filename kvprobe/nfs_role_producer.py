@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Producer for CPU-cache-on G1-G3 role campaigns (integration step 2).
+"""Producer for CPU-cache-on G1-G3 role campaigns.
 
 Two separate processes write one campaign: a cache-disabled recompute process
 and a CPU-cache-on serving process. Each runs only its own planned attempts,

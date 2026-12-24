@@ -80,11 +80,9 @@ new normalized evidence format, overall PASS or performance claim is established
 
 ## Version 0.2.0 (read only)
 
-The reviewed G4 package writes its capacity plans as `0.2.0-experimental`:
-the 0.1.0 schema, with up to 256 entries per plan and per working set (other
-list limits stay 64). `validate_sweep_plan` and `sweep_plan_sha256` accept
-both versions; `write_sweep_plan` still writes only 0.1.0. The module is
-byte-identical to the SDK file inside that package (which applies the same
-edits to the 0.1.0 module), so both compute the same plan digest. Without
-this, the family execution plan could not bind a G4 plan the package had
-prepared (integration step 4, P3).
+The G4 capacity capture path writes its plans as `0.2.0-experimental`: the
+0.1.0 schema, with up to 256 entries per plan and per working set (other list
+limits stay 64). `validate_sweep_plan` and `sweep_plan_sha256` accept both
+versions; `write_sweep_plan` still writes only 0.1.0. This module is kept
+byte-identical to the copy that capture path uses, so both compute the same
+plan digest and a family execution plan can bind a prepared G4 plan.

@@ -36,12 +36,11 @@ COUNTER_FIELDS = (
 DIAGNOSTIC_ROLE = "diagnostic_only_never_qualifies"
 PROVENANCES = ("synthetic", "controlled_capture", "retained_replay")
 # retained_replay is only for replaying campaigns captured without an ex-ante G5
-# policy (Andy decision N1, 2026-12-21). Such a policy never qualifies a batch
+# policy. Such a policy never qualifies a batch
 # and never sets gate5; it is written only by write_retained_replay_policy.
 RETAINED_REPLAY = "retained_replay"
-# Andy decisions D3, D5 and D11 (2026-12-21) fix the first controlled run: c1 then
-# c2, zero byte allowances and the G4 tiny geometry. Widening any of these needs
-# a separate decision after that run.
+# The first controlled run is fixed to c1 then c2, zero byte allowances and the
+# G4 tiny geometry. Widening any of these is a separate, later change.
 FIRST_CONTROLLED_LEVELS = [1, 2]
 FIRST_CONTROLLED_UPPER_TIER_BYTES = 16384
 FIRST_CONTROLLED_ENTRY_BYTES = 8192

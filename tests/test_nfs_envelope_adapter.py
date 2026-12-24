@@ -321,7 +321,7 @@ class AdapterTests(unittest.TestCase):
         )
 
     def test_no_read_after_clear_is_unproven_not_fail(self) -> None:
-        """D7: no NFS read after the clear, or a clear after the batch began."""
+        """No NFS read after the clear, or a clear after the batch began."""
         campaign = self.campaign()
         late = campaign.batch(
             "c1",

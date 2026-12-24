@@ -2,8 +2,9 @@
 
 This page says what the unreleased NFS five-gate family code does, what it
 does not do yet, and what the maintainer's own measurement shows. It is a
-**partial publication**: the readers and assessments are here; the host code
-that collects the originals is not.
+**partial publication**: the readers, assessments and the producer and
+capture libraries are here; the host programs that drive those libraries and
+collect the originals are not.
 
 ## What is included
 
@@ -23,11 +24,15 @@ discover -s tests`). Synthetic results are tests, not measurements.
 
 ## What is not included yet
 
-- **Collection.** The host programs that run the G1–G5 workloads, mount the
-  NFS export and write the originals are the maintainer's private code. With
-  this checkout you can run the tests and assess retained originals you
-  already have; you cannot collect new ones. A generalized public producer is
-  a separate, later pull request.
+- **Host programs.** The host programs that run the G1–G5 workloads, mount the
+  NFS export and write the originals are the maintainer's private code. The
+  producer and capture libraries they drive are included and act only
+  through hooks the caller implements: `nfs_role_producer` (`RoleHooks`),
+  `nfs_envelope_producer` (`EnvelopeHooks`) and `nfs_sweep_capture` (a
+  caller-supplied engine). With this checkout you can run the tests, assess
+  retained originals you already have and drive those libraries with your
+  own hooks; no ready-to-run host program collects new originals. A
+  generalized public producer is a separate, later pull request.
 - **Evidence and CLI.** There is no normalized evidence version, `ingest`
   adapter or `report` dispatch for the family; the family report is a Python
   API. A normalized evidence version is planned with the public producer.
@@ -37,19 +42,18 @@ discover -s tests`). Synthetic results are tests, not measurements.
 
 ## What the maintainer's measurement shows
 
-The maintainer ran one controlled tiny-reference family series on their own
-hardware and assessed it with this code:
-
-- The family report gives G1–G5 and `overall` PASS **for that tiny-reference
-  family only**, with Gate separation `enforced` across the five sessions.
-- G3's admission economics is `not_economical`, so numeric performance
-  claims stay **suppressed**. G2's comparison is reported as measured, not
-  as a speed-up.
-- The Gate 5 measured PASS covers the envelope **c1–c2 only, after an
-  explicit upper-tier clear**.
-- Each Gate was re-read from its originals; no earlier PASS was carried
-  over.
-
-The originals and the maintainer's decision records are private. These
-statements **cannot be checked from this repository**, and they are not an
-independent reproduction or a result for other models, stacks or sizes.
+**Measured use.** The maintainer ran one controlled tiny-reference family
+series on their own hardware. At run time, G4 was judged by the maintainer's
+own G4 reader. The family report was then built with this package: every
+Gate was re-read from its originals, G4 with this package's capacity reader,
+and the maintainer's G4 reader, run again on the same originals, gave the
+same G4 report and the same family report. Since that comparison, the
+port's report names its version key `nfs_g4_assessment_version`; that key
+name is the only difference. The result is G1–G5 and `overall` PASS for
+that tiny-reference family only, with Gate separation `enforced`. G3 is
+`not_economical`, so numeric performance claims stay suppressed. The Gate 5
+measured PASS covers envelope c1–c2 only, after an explicit upper-tier
+clear. No earlier PASS was carried over. The originals are private, so this
+cannot be checked from this repository, and it is not an independent
+reproduction.
+It is not a result for other models, stacks or sizes.

@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Producer side of the NFS Gate 5 first controlled run (M7 preparation).
+"""Producer side of the first controlled NFS Gate 5 run.
 
 Producers write M1/M2/M4/M5 around and during each batch and M3 in a
-separate cache-disabled recompute process (Andy decision N3, 2026-12-21).
+separate cache-disabled recompute process.
 Nothing here converts older capture records: a read is
 attributed to its request when it is recorded, engine request IDs are taken
 from the engine's own return value at submission, and the upper-tier clear is
 timed where it happens. Host-specific actions (clearing the cache, the direct
 read hook, /proc scope scans, runtime queries) come from an ``EnvelopeHooks``
-implementation supplied by the private host code.
+implementation supplied by the caller's host code.
 
 Run order: ``run_envelope_campaign`` (c1 then c2, records, seal) on the host,
 then ``assess_sealed_campaign`` offline after retrieval (seal check, review
@@ -156,12 +156,12 @@ def _inventory(root: Path) -> dict[str, str]:
 def first_run_policy_specification(
     plan: dict[str, Any], quiet_min_ns: int, provenance: str
 ) -> dict[str, Any]:
-    """Build the D3/D5/D11 policy specification for the first c1->c2 run.
+    """Build the policy specification for the first controlled c1->c2 run.
 
     Args:
         plan: The plan to be frozen; must use 16,384 B upper tier, 8,192 B per
             entry, and exactly one c1 batch then one c2 batch.
-        quiet_min_ns: Required explicit quiet-control duration (D4); no default.
+        quiet_min_ns: Required explicit quiet-control duration; no default.
         provenance: ``controlled_capture`` for the measured run, ``synthetic``
             for a dry run. There is no default so a dry run cannot be mistaken
             for a measured one.
@@ -357,7 +357,7 @@ class RecordingEngine:
 
 
 class EnvelopeHooks(Protocol):
-    """Host actions the private producer implements for the measured run."""
+    """Host actions the caller's host code implements for a measured run."""
 
     def prime(self, batch_id: str, requests: list[dict[str, str]]) -> None:
         """Store every batch entry on NFS and wait for store completion.

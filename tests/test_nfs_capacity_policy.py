@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """G4 capacity policy (SDK port) with synthetic facts and a fake verifier.
 
-Copied from the reviewed private suite ``g4/tests/test_g4_policy.py`` (sha256
-f0c5aa213b70) with imports pointed at the SDK port; the cases are unchanged.
+The cases are those of the maintainer's reviewed G4 policy suite, unchanged,
+with imports pointed at the SDK port.
 """
 
 # Standard

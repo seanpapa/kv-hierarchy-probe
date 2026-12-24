@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Source identity of the G4 capacity reader port (F5-1 (b)); synthetic only."""
+"""Source identity of the G4 capacity reader (snapshot digests); synthetic only."""
 
 # Standard
 from pathlib import Path

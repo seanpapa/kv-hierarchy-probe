@@ -104,7 +104,7 @@ class EnvelopeTests(unittest.TestCase):
         self.assertNotIn("synthetic_decision", report)
 
     def test_first_controlled_profile_follows_andy_decisions(self) -> None:
-        """D3/D5/D11: c1 then c2, zero allowances and the G4 tiny geometry."""
+        """First controlled run: c1 then c2, zero allowances, G4 tiny geometry."""
         ok = self.campaign(
             policy_changes={"provenance": "controlled_capture"},
             entry_bytes=G4_ENTRY_BYTES,
@@ -152,7 +152,7 @@ class EnvelopeTests(unittest.TestCase):
                 self.assertTrue(all(r["credit"] == "none" for r in batch["requests"]))
 
     def test_retained_replay_is_separate_from_controlled_capture(self) -> None:
-        """N1: replay has its own writer and never mixes with a controlled run."""
+        """Retained replay has its own writer and never mixes with a controlled run."""
         controlled = self.campaign(
             policy_changes={"provenance": "controlled_capture"},
             entry_bytes=G4_ENTRY_BYTES,

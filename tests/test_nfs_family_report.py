@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Five-gate family report (F2, F3); synthetic only.
+"""Five-gate family report rules; synthetic only.
 
 The fixture reports are labelled ``controlled_capture`` to exercise the
 rules; they are fakes, not measured results.

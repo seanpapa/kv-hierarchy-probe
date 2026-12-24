@@ -211,7 +211,7 @@ class RolePlanTests(unittest.TestCase):
 
 
 class GateSeparationTests(unittest.TestCase):
-    """S5: fresh session and tier per Gate, from observations only."""
+    """Fresh session and tier per Gate, from observations only."""
 
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp())

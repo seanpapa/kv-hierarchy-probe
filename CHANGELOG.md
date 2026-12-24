@@ -6,8 +6,12 @@ its commit history. Data-contract versions are listed in [docs/VERSIONING.md](do
 
 ## Unreleased
 
-The NFS five-gate family code below is a partial, experimental publication: readers and
-assessments only, no collection code and no `report` dispatch. See
+The NFS five-gate family code below is a partial, experimental publication. It includes
+readers, assessments, and producer and capture libraries that the caller drives through its
+own hooks: `nfs_role_producer` (`RoleHooks`), `nfs_envelope_producer` (`EnvelopeHooks`) and
+`nfs_sweep_capture` (a caller-supplied engine). It includes no host programs (nothing that
+configures an NFS export, starts serving processes or runs a campaign by itself) and no
+`report` dispatch. See
 [readers and report](docs/NFS-FIVE-GATE-EXPERIMENTAL.md) for its scope and for the
 maintainer's tiny-reference result and its limits.
 ### Added
@@ -63,7 +67,7 @@ maintainer's tiny-reference result and its limits.
   domain; anything else is UNPROVEN, and a complete FAIL is FAIL. Economic results are
   reported apart and allow numeric claims only with an `economical` G3 outcome. Not read by
   `kvprobe report`. See [family report](docs/NFS-FAMILY-REPORT-EXPERIMENTAL.md).
-- Experimental G4 capacity reader: SDK port of the reviewed private G4 reader (reader-side
+- Experimental G4 capacity reader: SDK port of the maintainer's G4 reader (reader-side
   code only), now the family binding's default G4 reverifier. Recorded producer digests are
   compared with the campaign's own source snapshot rather than the reader's files, so a
   self-consistent modified producer is not caught by this check; the snapshot stays with the
@@ -75,13 +79,13 @@ maintainer's tiny-reference result and its limits.
   clock domain.
 
 ### Fixed
-- Read the reviewed G4 package's capacity plan version `0.2.0-experimental` (0.1.0 schema,
-  up to 256 entries) in `validate_sweep_plan` and `sweep_plan_sha256`, so a family execution
+- Read capacity plan version `0.2.0-experimental` (the 0.1.0 schema with up to 256
+  entries, as used by G4 capacity campaigns) in `validate_sweep_plan` and `sweep_plan_sha256`, so a family execution
   plan can bind a prepared G4 plan. `write_sweep_plan` still writes 0.1.0.
 
-- Before the experimental G5 contracts are merged, withhold qualification for
-  sealed producer stage errors/missing outcomes and quiet READ RPC activity,
-  including retries with zero payload. Refuse a disabled actual CPU tier in
+- Experimental G5 assessment, corrected before its contracts reached the default branch:
+  withhold qualification for sealed producer stage errors/missing outcomes and quiet READ
+  RPC activity, including retries with zero payload. Refuse a disabled actual CPU tier in
   the first controlled profile. Existing evidence, package versions and
   synthetic CPU-cache-off behavior are unchanged.
 

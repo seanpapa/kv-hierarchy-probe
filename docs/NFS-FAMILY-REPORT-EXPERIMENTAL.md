@@ -1,21 +1,36 @@
 # Experimental five-gate family report
 
-Integration step 3. `kvprobe.nfs_family_report.assess_family` decides G1–G5
+`kvprobe.nfs_family_report.assess_family` decides G1–G5
 and `overall` from one [family binding](NFS-FAMILY-BINDING-EXPERIMENTAL.md)
 record. It reads nothing else: every fact comes from the binding, which
 re-read each Gate's originals. It is an experimental API; `kvprobe report`
-and evidence 0.4.0/0.5.0/0.6.0 do not read it (decision F1). Only synthetic
-GPU-free tests accompany it, and no measured series has been assessed with it.
+and evidence 0.4.0/0.5.0/0.6.0 do not read it. It ships with synthetic
+GPU-free tests.
+
+**Measured use.** The maintainer ran one controlled tiny-reference family
+series on their own hardware. At run time, G4 was judged by the maintainer's
+own G4 reader. The family report was then built with this package: every
+Gate was re-read from its originals, G4 with this package's capacity reader,
+and the maintainer's G4 reader, run again on the same originals, gave the
+same G4 report and the same family report. Since that comparison, the
+port's report names its version key `nfs_g4_assessment_version`; that key
+name is the only difference. The result is G1–G5 and `overall` PASS for
+that tiny-reference family only, with Gate separation `enforced`. G3 is
+`not_economical`, so numeric performance claims stay suppressed. The Gate 5
+measured PASS covers envelope c1–c2 only, after an explicit upper-tier
+clear. No earlier PASS was carried over. The originals are private, so this
+cannot be checked from this repository, and it is not an independent
+reproduction.
 
 ## Rules
 
-| Item | Rule | Decision |
-|---|---|---|
-| Gate | PASS when its binding row has no block and its re-derived decision is PASS. FAIL when the re-derived decision is FAIL and nothing else blocks the row. Otherwise UNPROVEN | — |
-| `overall` | PASS only when all five Gates are PASS, separation is `enforced` and `clock_domains_consistent` is true. FAIL when any Gate is FAIL. Otherwise UNPROVEN | F2 |
-| Economics | `economics` copies the G2 comparison and the G3 cost result. They never change a verdict | F3 |
-| Claims | `numeric_performance_claims` is `allowed` only when `overall` is PASS and the G3 outcome is `economical`; otherwise `suppressed`. Allowed means the measured numbers may be stated, not that NFS is faster | F3 |
-| Execution status | Per-Gate collection and API shutdown status are copied from the separation result into `execution_status` and never change a verdict | — |
+| Item | Rule |
+|---|---|
+| Gate | PASS when its binding row has no block and its re-derived decision is PASS. FAIL when the re-derived decision is FAIL and nothing else blocks the row. Otherwise UNPROVEN |
+| `overall` | PASS only when all five Gates are PASS, separation is `enforced` and `clock_domains_consistent` is true. FAIL when any Gate is FAIL. Otherwise UNPROVEN |
+| Economics | `economics` copies the G2 comparison and the G3 cost result. They never change a verdict |
+| Claims | `numeric_performance_claims` is `allowed` only when `overall` is PASS and the G3 outcome is `economical`; otherwise `suppressed`. Allowed means the measured numbers may be stated, not that NFS is faster |
+| Execution status | Per-Gate collection and API shutdown status are copied from the separation result into `execution_status` and never change a verdict |
 
 Why a FAIL from a blocked row is UNPROVEN: a FAIL from a missing, unbound,
 foreign-family or synthetic run says nothing about this family.

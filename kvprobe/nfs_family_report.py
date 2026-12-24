@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Experimental five-gate family report (integration step 3, decisions F1-F3).
+"""Experimental five-gate family report.
 
 Reads one ``bind_family_runs`` record and decides each Gate and ``overall``
 from it. Nothing is read from originals here: every fact comes from the
 binding record, which re-read the originals.
 
-Rules (F2, F3):
+Rules:
 
 * A Gate is PASS only when its row has no block and its re-derived decision
   is PASS; FAIL when the re-derived decision is FAIL and nothing else blocks
@@ -24,7 +24,7 @@ Rules (F2, F3):
   change any verdict.
 
 This is not a normalized evidence version: ``kvprobe report`` does not read
-it (F1).
+it.
 """
 
 # Standard

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Experimental NFS five-gate family and role contract (integration step 1).
+"""Experimental NFS five-gate family and role contract.
 
 A family contract fixes, before any integrated run, what all five Gates share
 (model, packages, serving runtime, tier sizes, entry geometry, sampling,
@@ -168,12 +168,12 @@ def _validate_common(common: Any, pending: list[str]) -> dict[str, Any]:
         measurement["allowed_shortfall_bytes"] != 0
         or measurement["allowed_excess_bytes"] != 0
     ):
-        raise NfsFamilyContractError("byte allowances must start at 0 (D3)")
+        raise NfsFamilyContractError("byte allowances must start at 0")
     if (
         measurement["rpc_error_or_timeout"] != "unproven"
         or measurement["retransmission"] != "unproven"
     ):
-        raise NfsFamilyContractError("RPC errors and retransmissions are UNPROVEN (D9)")
+        raise NfsFamilyContractError("RPC errors and retransmissions are UNPROVEN")
     if common["correctness"] != "final_token_ids_equal_cache_disabled_recompute":
         raise NfsFamilyContractError("unsupported correctness rule")
     return common
@@ -193,10 +193,10 @@ def _validate_roles(roles: Any, pending: list[str]) -> dict[str, Any]:
             raise NfsFamilyContractError(name + " runs with the cache enabled")
     if roles["capacity_retrieve"]["preparation"] != "capacity_displacement_no_clear":
         raise NfsFamilyContractError(
-            "capacity retrieval needs real displacement and no clear (D10)"
+            "capacity retrieval needs real displacement and no clear"
         )
     if roles["envelope_batch"]["preparation"] != "explicit_upper_tier_clear":
-        raise NfsFamilyContractError("envelope batches use an explicit clear (D10)")
+        raise NfsFamilyContractError("envelope batches use an explicit clear")
     hit = roles["nfs_hit_prepared"]["preparation"]
     if hit is None:
         pending.append("roles.nfs_hit_prepared.preparation")
@@ -266,7 +266,7 @@ def _validate_gates(
         )
     _keys(gates["G5"]["axes"], {"levels"}, "G5 axes")
     if gates["G5"]["axes"]["levels"] != [1, 2]:
-        raise NfsFamilyContractError("G5 levels stay [1, 2] until widened (D5)")
+        raise NfsFamilyContractError("G5 levels stay [1, 2] until widened")
     return gates
 
 

@@ -1,6 +1,6 @@
 # Experimental CPU-cache-on G1–G3 role qualification
 
-Integration step 2. Three modules let G1–G3 be measured again under the frozen
+Three modules let G1–G3 be measured again under the frozen
 [family contract](NFS-FAMILY-CONTRACT-EXPERIMENTAL.md): CPU cache on, NFS
 service **after an explicit upper-tier clear**, a separate cache-disabled
 recompute. This is a new path. Evidence 0.4.0/0.5.0/0.6.0, the CPU-cache-off
@@ -104,7 +104,7 @@ report `synthetic_decision`. Other Gates and `overall` stay `not_assessed`,
 `numeric_performance_claims` stays `suppressed`, and `prior_results` stays
 `not_inherited`.
 
-## Gate separation (S5)
+## Gate separation
 
 `write_execution_plan` lists the Gates in the contract's order with a plan
 digest and unique session/tier labels. `verify_gate_separation(plan, contract,

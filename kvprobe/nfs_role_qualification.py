@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Experimental CPU-cache-on G1-G3 role qualification (integration step 2).
+"""Experimental CPU-cache-on G1-G3 role qualification.
 
 Offline reader for campaigns written by ``kvprobe.nfs_role_producer`` under a
 frozen family contract and a role plan. It is a separate path: evidence
