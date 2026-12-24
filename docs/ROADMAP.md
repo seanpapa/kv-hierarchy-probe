@@ -42,6 +42,16 @@ See [reference APIs and remaining work](NFS-RDMA-EXPERIMENTAL.md).
   separate from recognizing the qualified reference request's G1 PASS. A new positive run is needed
   for missing evidence or changed collection/measurement conditions.
 
+**NFS five-gate family: public producer and evidence.** Unreleased experimental readers for
+all five Gates, a family binding and a family report are in this repository
+([readers and report](NFS-FIVE-GATE-EXPERIMENTAL.md)). The maintainer's tiny-reference family
+series passed G1–G5 for that family only, with Gate 3 `not_economical` and claims suppressed;
+its originals are not published. Remaining work is a generalized public producer and a
+normalized evidence version with `ingest`/`report` support, so that a user can collect and
+report a family run from a checkout.
+- **Closes when:** a public user can collect, read and report one tiny-reference family run by
+  following the documentation alone.
+
 ### Follow-up: TP=1 on a multi-GPU host
 
 **Check TP=1 on a multi-GPU host.** The reference runs place the measured TP=1 endpoint on one

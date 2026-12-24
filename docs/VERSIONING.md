@@ -41,6 +41,21 @@ and **V2** name a claim scope, not a number in any file; see [PROFILES.md](PROFI
 | `nfs_path_binding_version` | `0.1.0-experimental` | `0.1.0-experimental` | Read-only process/path-to-counter-filesystem metadata; matched is not serving verification or exclusive/export-subtree proof | `kvprobe/nfs_path_binding.py` |
 | `nfs_serving_capture_version` | `0.1.0-experimental` | `0.1.0-experimental` | Raw serving-callback candidate capture and replay; client/baseline provenance and competing I/O remain unqualified, no serving verdict | `kvprobe/nfs_serving.py` |
 | `nfs_capture_version` | `0.1.0-experimental` | `0.1.0-experimental` | Raw NFS snapshot, operation and file-I/O bundle manifests; observation only, not normalized serving evidence | `kvprobe/nfs_bundle.py` |
+| `nfs_sweep_capture_version` | `0.1.0-experimental` | `0.1.0-experimental` | Plan-bound raw capacity-entry/batch capture and offline replay; no runtime, service or Gate 4/5 qualification | `kvprobe/nfs_sweep_capture.py`, [raw operation API and limits](NFS-SWEEP-CAPTURE-EXPERIMENTAL.md) |
+| `nfs_sweep_plan_version` | `0.1.0-experimental` | `0.1.0-experimental`, `0.2.0-experimental` | Declared capacity working sets and distinct-entry concurrent request schedules; no execution, qualification or Gate 4/5 verdict. 0.2.0 is the reviewed G4 package's capacity-plan version: the 0.1.0 schema with up to 256 entries per plan and per working set; the SDK reads it and writes only 0.1.0 | `kvprobe/nfs_sweep_plan.py`, [schedule API and limits](NFS-SWEEP-PLAN-EXPERIMENTAL.md) |
+| `nfs_envelope_policy_version` | `0.1.0-experimental` | `0.1.0-experimental` | Ex-ante NFS Gate 5 policy: required levels, direct I/O, expected byte mapping with explicit shortfall/excess bounds, quiet duration; diagnostic candidates never qualify | `kvprobe/nfs_envelope.py`, [envelope API and limits](NFS-ENVELOPE-EXPERIMENTAL.md) |
+| `nfs_envelope_batch_version` | `0.1.0-experimental` | `0.1.0-experimental` | Per-batch witness: runtime, upper-tier clear, request/process/worker membership, completed direct-read ledger, scope frames, recompute baselines, M1–M5 source path/hash inventory. Also covers the M1–M5 adapter input records, which carry no version field. `sources`, `source_gaps` and nullable runtime/ledger fields were added inside `0.1.0-experimental` before it was merged; after merge, such a change needs a new version | `kvprobe/nfs_envelope.py`, `kvprobe/nfs_envelope_adapter.py`, `kvprobe/nfs_envelope_producer.py`, [adapter inputs](NFS-ENVELOPE-ADAPTER-EXPERIMENTAL.md) |
+| `nfs_envelope_assessment_version` | `0.1.0-experimental` | — | Ordered batch/level qualification and contiguous envelope; `gate5` only for `controlled_capture`, G1–G4/overall not assessed | `kvprobe/nfs_envelope.py` |
+| `nfs_family_contract_version` | `0.1.0-experimental` | `0.1.0-experimental` | Five-gate family and role contract declared before an integrated run; comparison with retained runs only, no Gate verdict or inherited result | `kvprobe/nfs_family_contract.py`, [family contract](NFS-FAMILY-CONTRACT-EXPERIMENTAL.md) |
+| `nfs_role_plan_version` | `0.1.0-experimental` | `0.1.0-experimental` | G1–G3 role plan bound to a frozen family contract: entries, decided workload and cost boundary, process order, budget and the derived attempt list | `kvprobe/nfs_role_plan.py`, [role path](NFS-ROLE-QUALIFICATION-EXPERIMENTAL.md) |
+| `nfs_execution_plan_version` | `0.1.0-experimental` | `0.1.0-experimental` | Per-Gate order, plan digests and session/tier labels for the integrated run (S5) | `kvprobe/nfs_role_plan.py` |
+| `nfs_gate_session_version` | — | `0.1.0-experimental`, `0.2.0-experimental` | Observed per-Gate session record written by the private wrapper; checked for fresh, separate, sequential sessions and tiers. 0.2.0 replaces the single `serving` process with `serving_processes` (labelled list, each with its own collection and API shutdown status) for Gates with several serving processes such as G4 | `kvprobe/nfs_role_plan.py` |
+| `nfs_role_attempt_version` | `0.1.0-experimental` | `0.1.0-experimental` | One planned role attempt as run: status, error, timing receipt, GPU snapshots, store writes, read buffer digest, clear interval | `kvprobe/nfs_role_producer.py`, `kvprobe/nfs_role_qualification.py` |
+| `nfs_role_process_version` | `0.1.0-experimental` | `0.1.0-experimental` | Serving or recompute process record: identity, actual runtime or cache-disabled state, sampling, warmup receipts | `kvprobe/nfs_role_producer.py`, `kvprobe/nfs_role_qualification.py` |
+| `nfs_role_assessment_version` | `0.1.0-experimental` | — | CPU-cache-on G1/G2/G3 decision from a sealed role campaign; `gateN` only for `controlled_capture`; other Gates and overall not assessed | `kvprobe/nfs_role_qualification.py` |
+| `nfs_family_binding_version` | `0.1.0-experimental` | — | Per-Gate re-verification of retained originals bound to one frozen family and execution plan, with every block to a five-gate PASS listed by kind; `overall` and `gateN` not assessed | `kvprobe/nfs_family_binding.py`, [family binding](NFS-FAMILY-BINDING-EXPERIMENTAL.md) |
+| `nfs_family_report_version` | `0.1.0-experimental` | — | G1–G5 and `overall` from one family binding record: Gate PASS only when unblocked, overall PASS only with all Gates PASS, separation `enforced` and one clock domain; economics reported apart; claims only for PASS and an `economical` G3 outcome. Not read by `kvprobe report` | `kvprobe/nfs_family_report.py`, [family report](NFS-FAMILY-REPORT-EXPERIMENTAL.md) |
+| `g4_assessment_version` | `0.1.0-experimental` | — | G4 report of the SDK port of the reviewed capacity reader (same output as the reviewed reader; source identity from the campaign's snapshot) | `kvprobe/nfs_capacity_policy.py`, [capacity reader](NFS-CAPACITY-READER-EXPERIMENTAL.md) |
 | `nfs_admission_plan_version` | `0.1.0-experimental` | `0.1.0-experimental` | Ex-ante tiny admission schedule with separate store/reuse recompute arms, common timing plan and declared expected reuses; not execution or Gate 3 proof | `kvprobe/nfs_admission_plan.py` |
 | `nfs_write_capture_version` | `0.1.0-experimental` | `0.1.0-experimental` | Raw WRITE callback window with retained proc originals; no store-ready, serving or Gate 3 verdict | `kvprobe/nfs_write_observation.py` |
 | `nfs_timing_plan_version` | `0.1.0-experimental` | `0.1.0-experimental` | Predeclared bounded serial pair IDs, clock domain and common warmup policy; not execution proof | `kvprobe/nfs_timing.py` |
@@ -57,7 +72,44 @@ and **V2** name a claim scope, not a number in any file; see [PROFILES.md](PROFI
 
 ## History
 
-The registry above is the current state of `main`. Each release below lists the contract versions it
+### Unreleased
+
+- Add an experimental NFS sweep plan contract for ordered working sets and explicit
+  distinct-entry batches. It declares future attempts without executing them.
+- Add an experimental raw operation capture/replay contract binding those plans to
+  per-request engine observations and NFS counter originals. No configured live
+  runner, service qualification or NFS G4/G5 assessment is added. Existing
+  contracts and the package version are unchanged.
+- Add experimental NFS Gate 5 policy, batch witness and assessment contracts. They
+  qualify plan-ordered distinct-entry batches and report the contiguous envelope
+  through a new path; evidence 0.4.0/0.5.0/0.6.0, the NFS client qualification,
+  existing assessments and the package version are unchanged.
+- Add an M1–M5 adapter that writes the Gate 5 batch witness from producer records
+  under the same `nfs_envelope_batch_version`, and a `retained_replay` policy
+  provenance that never qualifies a batch.
+- `nfs_envelope_batch_version` `0.1.0-experimental` gained `sources`,
+  `source_gaps` and nullable runtime/ledger fields before it was first merged.
+  This exception applies only to that unmerged experimental version. After
+  merge, any such change is recorded as a new version. The M1–M5 records have
+  no version field of their own and follow this version.
+- Add an experimental five-gate family contract (integration step 1). It declares
+  the common model/runtime/tier/geometry/measurement rules, roles and per-Gate
+  axes before an integrated run and compares retained runs with it. No Gate
+  verdict is produced and no earlier result is inherited.
+- Add experimental CPU-cache-on G1–G3 role contracts (integration step 2): role
+  plan, execution plan, observed Gate session record, attempt and process records,
+  and the role assessment. A separate path; evidence 0.4.0/0.5.0/0.6.0, the NFS
+  client qualification and the G5 envelope are unchanged.
+- Before this G5 branch is merged, tighten the existing experimental assessment:
+  sealed producer stage errors or missing outcomes are source gaps; quiet READ
+  RPC operations/transmissions prevent qualification; the controlled profile
+  requires an actual enabled 16,384 B upper tier. No field or legacy contract
+  changes. These are pre-merge corrections within the three G5
+  `0.1.0-experimental` contracts, not permission to change frozen meanings
+  after merge. Original campaign bytes and stored reports are preserved;
+  corrected reassessments are separate records.
+
+The registry above describes this branch. Each release below lists the contract versions it
 ships; a package release does not reset them. The [changelog](../CHANGELOG.md) describes what changed
 for a user.
 
