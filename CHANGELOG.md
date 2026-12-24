@@ -6,6 +6,89 @@ its commit history. Data-contract versions are listed in [docs/VERSIONING.md](do
 
 ## Unreleased
 
+The NFS five-gate family code below is a partial, experimental publication. It includes
+readers, assessments, and producer and capture libraries that the caller drives through its
+own hooks: `nfs_role_producer` (`RoleHooks`), `nfs_envelope_producer` (`EnvelopeHooks`) and
+`nfs_sweep_capture` (a caller-supplied engine). It includes no host programs (nothing that
+configures an NFS export, starts serving processes or runs a campaign by itself) and no
+`report` dispatch. See
+[readers and report](docs/NFS-FIVE-GATE-EXPERIMENTAL.md) for its scope and for the
+maintainer's tiny-reference result and its limits.
+### Added
+- `tests/test_published_content.py` runs the RELEASING link and published-content checks
+  (relative links and anchors resolve; no home path, non-documentation address or real e-mail
+  address) as unit tests, so they also run where documentation-only changes skip CI.
+
+- Experimental Python-only NFS sweep schedule writer, validator and canonical hash.
+  Plans declare capacity working sets and distinct-entry request batches without
+  running a workload or qualifying service. See [schedule API](docs/NFS-SWEEP-PLAN-EXPERIMENTAL.md).
+- Experimental raw sweep operation capture/replay records selected engine requests,
+  per-request output/timing, adjacent READ/WRITE snapshots and plan/input/source
+  bindings. Failed collection retains incomplete originals; offline replay checks
+  integrity and intervals. This is a Python helper, not a configured live runner,
+  evidence adapter or NFS Gate 4/5 assessment. See [scope and limits](docs/NFS-SWEEP-CAPTURE-EXPERIMENTAL.md).
+- Experimental Python-only NFS Gate 5 qualification. An ex-ante policy and one witness
+  per batch let `read_envelope` qualify each planned distinct-entry batch (membership,
+  overlap, completed direct reads, recompute correctness, batch byte range, quiet
+  controls, scope) and report the contiguous qualified levels. Synthetic inputs never
+  set `gate5`. No CLI, evidence schema or existing verdict changes. See
+  [envelope API](docs/NFS-ENVELOPE-EXPERIMENTAL.md).
+- Experimental M1–M5 witness adapter: reads read-ledger, scope, recompute-baseline,
+  runtime/membership and upper-tier-clear records in place, checks their hashes and
+  writes the Gate 5 batch witness with every source's path and hash. Missing records
+  stay null and leave the batch UNPROVEN. The first `controlled_capture` policy is
+  limited to c1 then c2, zero byte allowances and a 16,384 B / 8,192 B geometry. See
+  [adapter inputs](docs/NFS-ENVELOPE-ADAPTER-EXPERIMENTAL.md).
+- Experimental Gate 5 producer for the first controlled c1→c2 run: runs the batches in
+  plan order, writes M1/M2/M4/M5 records around and during batches, accepts M3 from a separate
+  cache-disabled recompute process, seals the campaign, and
+  re-assesses a retrieved sealed campaign offline. Host actions come from an
+  `EnvelopeHooks` implementation. `retained_replay` policies now have their own writer.
+  See [producer API](docs/NFS-ENVELOPE-PRODUCER-EXPERIMENTAL.md).
+- Experimental five-gate family contract: declares what G1–G5 share, the roles and how
+  each prepares the cache, and each Gate's varying axes, before an integrated run.
+  Lists undecided fields, refuses to freeze until they are set, and compares retained
+  runs field by field without producing a Gate verdict. See
+  [family contract](docs/NFS-FAMILY-CONTRACT-EXPERIMENTAL.md).
+- Experimental CPU-cache-on G1–G3 role path: role plans bound to the frozen family
+  contract with a derived attempt list and required decisions, a two-process producer
+  (cache-disabled recompute, CPU-on serving) that records every planned attempt, an
+  offline assessment of G1 serving after the explicit clear, G2 first-output pairs and
+  G3 store/reuse cost, and an observed Gate-separation check. See
+  [role path](docs/NFS-ROLE-QUALIFICATION-EXPERIMENTAL.md).
+- Experimental five-gate family binding: re-reads each Gate's retained originals with that
+  Gate's assessor, recomputes the contract and plan digests that tie it to one family and
+  execution plan, and lists every reason the run cannot count toward a five-gate PASS
+  (missing, refused, conflicting, differing family facts, non-controlled provenance, FAIL).
+  It does not set `overall` or any `gateN`. See
+  [family binding](docs/NFS-FAMILY-BINDING-EXPERIMENTAL.md).
+- Experimental five-gate family report: decides G1–G5 and `overall` from a family binding
+  record. Overall PASS needs every Gate PASS, Gate separation `enforced` and one clock
+  domain; anything else is UNPROVEN, and a complete FAIL is FAIL. Economic results are
+  reported apart and allow numeric claims only with an `economical` G3 outcome. Not read by
+  `kvprobe report`. See [family report](docs/NFS-FAMILY-REPORT-EXPERIMENTAL.md).
+- Experimental G4 capacity reader: SDK port of the maintainer's G4 reader (reader-side
+  code only), now the family binding's default G4 reverifier. Recorded producer digests are
+  compared with the campaign's own source snapshot rather than the reader's files, so a
+  self-consistent modified producer is not caught by this check; the snapshot stays with the
+  campaign for later comparison. See [capacity reader](docs/NFS-CAPACITY-READER-EXPERIMENTAL.md).
+- Family binding: a G5 run with a seal digest is re-read as a sealed live campaign.
+- Gate session record 0.2.0: `serving_processes` holds several serving processes (G4 runs
+  one per capacity group); the separation check reads 0.1.0 and 0.2.0 records, with 0.1.0
+  results unchanged. The family binding also reports whether every Gate's plan names one
+  clock domain.
+
+### Fixed
+- Read capacity plan version `0.2.0-experimental` (the 0.1.0 schema with up to 256
+  entries, as used by G4 capacity campaigns) in `validate_sweep_plan` and `sweep_plan_sha256`, so a family execution
+  plan can bind a prepared G4 plan. `write_sweep_plan` still writes 0.1.0.
+
+- Experimental G5 assessment, corrected before its contracts reached the default branch:
+  withhold qualification for sealed producer stage errors/missing outcomes and quiet READ
+  RPC activity, including retries with zero payload. Refuse a disabled actual CPU tier in
+  the first controlled profile. Existing evidence, package versions and
+  synthetic CPU-cache-off behavior are unchanged.
+
 ### Documentation
 
 - Include admission evidence 0.6.0 in the first-visit report inputs and distinguish the default
@@ -16,7 +99,8 @@ its commit history. Data-contract versions are listed in [docs/VERSIONING.md](do
   readings use recorded all-attempt saving when available. NFS numeric readings remain unmeasured.
 - Label the Gate 1 examples by their actual measured/synthetic provenance.
 
-Only Markdown changes; behavior, schemas, data-contract versions and package version are unchanged.
+The documentation corrections above do not change existing behavior or contracts.
+The package version is unchanged.
 
 ## 0.3.0 — 2026-12-04
 
