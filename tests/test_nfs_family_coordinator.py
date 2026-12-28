@@ -613,6 +613,69 @@ class PidfdStandIn:
             case.addCleanup(patcher.stop)
 
 
+class ProcTableTests(unittest.TestCase):
+    """The Linux process-table read, on a fake ``/proc``.
+
+    Processes of the same user that started before the coordinator, such as
+    a login session's, can have an unreadable environment; they cannot be a
+    Gate's and must not make the table unreadable. A newer unreadable one
+    still does.
+    """
+
+    OWN_START = 1000
+    MARKER = coordinator.OWNER_VARIABLE + "=token"
+
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.proc = Path(tmp.name)
+        self.entry("self", start=self.OWN_START, environ=[])
+        patcher = mock.patch.object(coordinator, "PROC", self.proc)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def entry(
+        self, name: str, start: int, environ: list[str], state: str = "S"
+    ) -> Path:
+        """Write ``<proc>/<name>`` with a ``stat`` and an ``environ``."""
+        path = self.proc / name
+        path.mkdir()
+        fields = [state, "1"] + ["0"] * 17 + [str(start), "0", "0"]
+        (path / "stat").write_text(name + " (dummy) " + " ".join(fields) + "\n")
+        (path / "environ").write_bytes(b"".join(e.encode() + b"\0" for e in environ))
+        return path
+
+    def unreadable(self, path: Path) -> None:
+        (path / "environ").chmod(0)
+        self.addCleanup((path / "environ").chmod, 0o600)
+
+    def test_only_newer_processes_with_the_marker_are_owned(self) -> None:
+        self.entry("101", start=self.OWN_START, environ=[self.MARKER])
+        self.entry("102", start=self.OWN_START + 5, environ=[self.MARKER])
+        self.entry("103", start=self.OWN_START - 1, environ=[self.MARKER])
+        self.entry("104", start=self.OWN_START + 5, environ=["OTHER=1"])
+        self.entry("105", start=self.OWN_START + 5, environ=[self.MARKER], state="Z")
+        self.assertEqual(coordinator.owned_processes(self.MARKER), {101: 1, 102: 1})
+
+    @unittest.skipIf(os.geteuid() == 0, "root reads every environment")
+    def test_older_unreadable_process_is_skipped(self) -> None:
+        self.unreadable(self.entry("201", start=self.OWN_START - 1, environ=[]))
+        self.entry("202", start=self.OWN_START + 1, environ=[self.MARKER])
+        self.assertEqual(coordinator.owned_processes(self.MARKER), {202: 1})
+        self.assertEqual(
+            coordinator.recover_owned(self.MARKER + "-absent")["status"],
+            "nothing_left",
+        )
+
+    @unittest.skipIf(os.geteuid() == 0, "root reads every environment")
+    def test_newer_unreadable_process_is_an_unknown_scope(self) -> None:
+        self.unreadable(self.entry("301", start=self.OWN_START, environ=[]))
+        with self.assertRaises(PermissionError):
+            coordinator.owned_processes(self.MARKER)
+        result = coordinator.recover_owned(self.MARKER)
+        self.assertEqual((result["status"], result["found"]), ("unresolved", None))
+
+
 class PidReuseTests(unittest.TestCase):
     """A signal reaches only a process that is still owned when it is sent.
 
@@ -768,14 +831,19 @@ class OuterBoundaryTests(unittest.TestCase):
         }
 
     def signal_when_ready(self, gate: str, signum: int) -> threading.Thread:
-        """Send ``signum`` to this process once the Gate's descendant runs."""
+        """Send ``signum`` to this process once the Gate's descendant runs.
+
+        If the descendant never appears, nothing is sent: the test then fails
+        on its own assertions instead of a late signal ending the test run.
+        """
         ready = self.work / (gate + "-descendant.pid")
 
         def send() -> None:
             until = time.monotonic() + 20
             while not ready.exists() and time.monotonic() < until:
                 time.sleep(0.01)
-            os.kill(os.getpid(), signum)
+            if ready.exists():  # never signal a test that already moved on
+                os.kill(os.getpid(), signum)
 
         thread = threading.Thread(target=send, daemon=True)
         thread.start()

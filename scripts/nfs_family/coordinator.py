@@ -133,6 +133,8 @@ RECOVERY_SECONDS = SWEEP_LAUNCH["recovery_seconds"]
 KILL_GRACE_SECONDS = REFERENCE_LAUNCH["kill_grace_seconds"]
 #: Seconds between checks while waiting for owned processes to leave.
 RECOVERY_POLL_SECONDS = 0.1
+#: The Linux process table read by ``owned_processes``.
+PROC = Path("/proc")
 KNOWN_LIMITS = [
     "API shutdown is recorded incomplete while a non-daemon asyncio_0 thread "
     "remains after drain; an LMCache upstream fix is needed",
@@ -592,15 +594,24 @@ class GateInterrupted(CoordinatorError):
         self.row = row
 
 
+def _stat_fields(path: Path) -> list[str]:
+    """The fields of ``<path>/stat`` after the command name (state first)."""
+    return (path / "stat").read_text().rsplit(")", 1)[1].split()
+
+
 def owned_processes(marker: str) -> dict[int, int]:
     """Live processes of this real user whose environment carries ``marker``.
 
     On Linux, where ``run`` runs, the process table is ``/proc``
-    (``environ`` and ``stat``). Elsewhere (tests only) it is ``ps -E``,
-    which shows the environment of this user's processes except system
-    binaries protected by the OS, so it can miss those; there, what is found
-    is never signalled (``_signal_owned`` needs a pidfd). Zombies are not
-    live.
+    (``environ`` and ``stat``). A process that started before this one
+    cannot be a Gate's, since every Gate process is a descendant of this
+    process; as in the Gate drivers, such a process is skipped by its start
+    time, before its environment is read. A login session's processes of
+    the same user, whose environment may be unreadable, are therefore not
+    an error. Elsewhere (tests only) it is ``ps -E``, which shows the
+    environment of this user's processes except system binaries protected
+    by the OS, so it can miss those; there, what is found is never signalled
+    (``_signal_owned`` needs a pidfd). Zombies are not live.
 
     Args:
         marker: ``OWNER_VARIABLE=<token>`` as given to one Gate.
@@ -609,23 +620,26 @@ def owned_processes(marker: str) -> dict[int, int]:
         PID -> parent PID.
 
     Raises:
-        OSError: A process of this user cannot be inspected, or the process
-            table cannot be read; an unknown scope is never called empty.
+        OSError: A process of this user that started no earlier than this
+            one cannot be inspected, or the process table cannot be read; an
+            unknown scope is never called empty.
     """
     uid = os.getuid()
-    proc = Path("/proc")
     found: dict[int, int] = {}
-    if (proc / "self" / "environ").is_file():
+    if (PROC / "self" / "environ").is_file():
         entry = marker.encode()
-        for path in proc.iterdir():
+        own_start = int(_stat_fields(PROC / "self")[19])
+        for path in PROC.iterdir():
             if not path.name.isdigit():
                 continue
             try:
                 if path.stat().st_uid != uid:
                     continue
+                fields = _stat_fields(path)
+                if int(fields[19]) < own_start:
+                    continue
                 if entry not in (path / "environ").read_bytes().split(b"\0"):
                     continue
-                fields = (path / "stat").read_text().rsplit(")", 1)[1].split()
             except (FileNotFoundError, ProcessLookupError):
                 continue
             if fields[0] != "Z":

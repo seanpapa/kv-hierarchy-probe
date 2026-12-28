@@ -119,7 +119,7 @@ sudo <python> scripts/nfs_family/coordinator.py run --work <work directory>
 - If a Gate does not end (time bound reached, no exit code), later Gates are
   not started, and the family cannot pass.
 - Every process a Gate starts carries a token for that Gate in its
-  environment. When the Gate's programs end, when its time bound passes, or
+  environment. Processes that started before `run` are not looked at. When the Gate's programs end, when its time bound passes, or
   when `run` is interrupted (Ctrl-C or SIGTERM), `run` stops what is left of
   that Gate's processes. It asks first, so the Gate's own recovery can
   unmount, and force-stops later. It signals no other process. The program
