@@ -58,6 +58,13 @@ def read_json(path: Path) -> Any:
     )
 
 
+def write_json(path: Path, value: Any) -> None:
+    """Write an original once, without replacing earlier data."""
+    data = canonical(value)
+    with path.open("xb") as stream:
+        stream.write(data)
+
+
 def digest_file(path: Path) -> str:
     """Hash a regular non-symlink file without loading model weights at once."""
     if path.is_symlink() or not path.is_file():
@@ -67,6 +74,25 @@ def digest_file(path: Path) -> str:
         for block in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(block)
     return digest.hexdigest()
+
+
+def model_inventory(model: Path) -> dict[str, Any]:
+    """Check the narrow existing tiny shape and retain hashes, without a GPU."""
+    config = read_json(model / "config.json")
+    shape = [
+        config.get(key)
+        for key in ("num_hidden_layers", "num_key_value_heads", "head_dim")
+    ]
+    if any(type(x) is not int for x in shape) or shape != [1, 1, 64]:
+        raise ValueError("requires the one-layer, one-KV-head, head-dim-64 tiny model")
+    files = {
+        path.name: {"sha256": digest_file(path), "bytes": path.stat().st_size}
+        for path in sorted(model.iterdir())
+        if path.suffix in {".json", ".safetensors", ".bin"}
+    }
+    if not any(name.endswith(".safetensors") for name in files):
+        raise ValueError("tiny model weight original missing")
+    return files
 
 
 def validate_launch(value: Any) -> dict[str, Any]:

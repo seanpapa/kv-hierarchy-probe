@@ -1,0 +1,288 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kv-hierarchy-probe:evidence:0.7.0",
+  "title": "Experimental NFS five-gate family evidence",
+  "description": "One family run: the family binding record written by `ingest --adapter nfs-family` after re-reading every Gate's originals, with the frozen contract, the execution plan and a digest inventory of the originals. It stores no verdict; `report` decides G1-G5 and overall.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "run_id",
+    "provenance",
+    "family_contract",
+    "execution_plan",
+    "binding",
+    "originals",
+    "producer_sources",
+    "prior_results"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.7.0"
+    },
+    "kind": {
+      "const": "nfs_family"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provenance": {
+      "enum": [
+        "controlled_capture",
+        "synthetic",
+        "retained_replay",
+        "mixed"
+      ]
+    },
+    "family_contract": {
+      "type": "object"
+    },
+    "execution_plan": {
+      "type": "object"
+    },
+    "binding": {
+      "$ref": "#/$defs/binding"
+    },
+    "originals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "files",
+        "tree_sha256"
+      ],
+      "properties": {
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "sha256",
+              "bytes"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "not": {
+                  "pattern": "^/"
+                }
+              },
+              "sha256": {
+                "$ref": "#/$defs/sha256"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "tree_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "producer_sources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "release_anchor"
+      ],
+      "properties": {
+        "release_anchor": {
+          "type": "object"
+        }
+      }
+    },
+    "prior_results": {
+      "const": "not_inherited"
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "not_assessed": {
+      "const": "not_assessed"
+    },
+    "row": {
+      "type": "object",
+      "required": [
+        "gate",
+        "availability",
+        "refusal",
+        "reverified_decision",
+        "evidence_provenance",
+        "binding",
+        "family_comparison",
+        "measured_result",
+        "report_sha256",
+        "blocks"
+      ],
+      "properties": {
+        "gate": {
+          "enum": [
+            "G1",
+            "G2",
+            "G3",
+            "G4",
+            "G5"
+          ]
+        },
+        "availability": {
+          "enum": [
+            "reverified",
+            "missing",
+            "reverifier_unavailable",
+            "refused"
+          ]
+        },
+        "refusal": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "report_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "reason"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "gap",
+                  "conflict",
+                  "provenance",
+                  "fail",
+                  "family"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "binding": {
+      "type": "object",
+      "required": [
+        "nfs_family_binding_version",
+        "family_contract_sha256",
+        "execution_plan_sha256",
+        "gates",
+        "blocking",
+        "overall_pass_blocked",
+        "clock_domains_consistent",
+        "separation",
+        "separation_status",
+        "overall_rule",
+        "gate1",
+        "gate2",
+        "gate3",
+        "gate4",
+        "gate5",
+        "overall",
+        "numeric_performance_claims",
+        "prior_results"
+      ],
+      "properties": {
+        "nfs_family_binding_version": {
+          "const": "0.1.0-experimental"
+        },
+        "family_contract_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "execution_plan_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "gates": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "$ref": "#/$defs/row"
+          }
+        },
+        "blocking": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "overall_pass_blocked": {
+          "type": "boolean"
+        },
+        "clock_domains_consistent": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "separation": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "separation_status": {
+          "enum": [
+            "enforced",
+            "violated",
+            "not_established",
+            null
+          ]
+        },
+        "overall_rule": {
+          "const": "nfs_family_report"
+        },
+        "gate1": {
+          "$ref": "#/$defs/not_assessed"
+        },
+        "gate2": {
+          "$ref": "#/$defs/not_assessed"
+        },
+        "gate3": {
+          "$ref": "#/$defs/not_assessed"
+        },
+        "gate4": {
+          "$ref": "#/$defs/not_assessed"
+        },
+        "gate5": {
+          "$ref": "#/$defs/not_assessed"
+        },
+        "overall": {
+          "$ref": "#/$defs/not_assessed"
+        },
+        "numeric_performance_claims": {
+          "const": "suppressed"
+        },
+        "prior_results": {
+          "const": "not_inherited"
+        }
+      }
+    }
+  }
+}

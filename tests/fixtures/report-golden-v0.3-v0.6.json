@@ -1,0 +1,90 @@
+{
+  "_note": "SHA-256 of report output (json/text/markdown) for every bundled 0.3.x-0.6.0 example, recorded before evidence 0.7.0 was added. Regenerate only for an intended change to those versions.",
+  "reports": {
+    "examples/evidence/admission-successful-samples-only.json": {
+      "json": "139e15b1d28f8aa02aca04f8364317b4bd7def8d3693b80cf02b58a4e3d7baab",
+      "markdown": "bd7e7a043a721c74826ae54f70b1644dbc0e9e21b89660b257b5ed8c2a9734e8",
+      "text": "5ea25c0801db6919df2288fa1d02c0628a9ef9d753a8ff492fee07ad28c99c71"
+    },
+    "examples/evidence/attribution-unfiltered-counter.json": {
+      "json": "65656bbf854eb7dd713afe4d0dd356d971c8613c99770b7e269a42552edd4207",
+      "markdown": "7f3c945d377a2bef50b399ccb396b9aa53f975baf78032c725b9b91948f677f9",
+      "text": "991d4afdd74b78c5422d834368a1b0ac231148b64c9d31cad135932db40a9ae7"
+    },
+    "examples/evidence/envelope-collapse-small-pool.json": {
+      "json": "eba10a8612a7acef9416934872f652df1b0c4714b9fdcb1d822d03b2776ef705",
+      "markdown": "238b2a75fb606b9c4e996dcdef058cac9399ce607f3c80f44a4c2055d7b323de",
+      "text": "81e792ee4f4c6c44cd2951fe3fe88adc6e168d98ef8cd602c78788b39d68a249"
+    },
+    "examples/evidence/envelope-pass-large-pool.json": {
+      "json": "d9f1aad8d89722fbb64e8354f788851f20383737b33f6ff6d03a8417f3583642",
+      "markdown": "a240eca0dbf31053a94d65fdbf068944d447e1accef4143536eb188907491d2e",
+      "text": "67f04fb73cf82e73e7b4c7af3f1413478da5e38e61536aed9b88f705f0d86937"
+    },
+    "examples/evidence/gate1-pass-filtered-counter.json": {
+      "json": "1dcce76556295cfe15cab4196e793a9daebc43415329b08043722170790e03cb",
+      "markdown": "cec5bf28aa80214d36fea6280f3772f13f7f3b16f80ba06de90af039a7b372d3",
+      "text": "e5f7722faf74bb5490bd5b47e233664a718d0678ed92162e144597ceebb1ad4b"
+    },
+    "examples/evidence/invalid-allocation.json": {
+      "json": "00bb326bf541fd30b87795df23183ff6b84d680ae9c155599b0e593ca2cb19e7",
+      "markdown": "ec4ea93244c19f61579b95a3795e8feac758023ad70898e042f18af7fa9bd464",
+      "text": "2ae6c3498ba846a841ed1e5db6e1dd1128c8111f1e7d271cb19ed16400ff8b31"
+    },
+    "examples/evidence/mixed-configuration-v0.3.json": {
+      "json": "63aa38caf9f60e5a6069bec5f73c81e1652b9f4c4e2b3a372d623bff54e8b0bd",
+      "markdown": "6f5f8965e0e7f5614f1ad701255c2b7526f616bb870da520c45b86c7bbc10653",
+      "text": "6449f4ce7c42a595f37bd0a577f7422a5229105e68a49d7f229739cdfba0432c"
+    },
+    "examples/evidence/partial-unsupported.json": {
+      "json": "adb89b0fea366f2fa1aae9bb2903ab623634ecc7fdf85087140d8cb3e70249ec",
+      "markdown": "bdcab14f6cc1744e3f551114ea812ae761f28e4eb8b9c89e73039dc8fa7c42cf",
+      "text": "1f9ddbc5b8fd397a87b95b9da041fa5d896b5d58c3762f543c094ba227a38c9b"
+    },
+    "examples/evidence/pass-all-attempts.json": {
+      "json": "c54a80ec84d000002f9d8196f70eca395cf713d8232869389666671311435bc7",
+      "markdown": "8de30d6ee706b0ebd862299429ee2fcf85d878df2e11b71bcc01f536440360df",
+      "text": "101be9abed810c114acbf3073e643a776e658448c2ff338dc68eafd281c5a19a"
+    },
+    "examples/evidence/pass-capabilities.json": {
+      "json": "3393376f0a0fdd39cfcfa34a5948037abebc9419810013d7bfd1a2b8bfd1a74b",
+      "markdown": "5bbe2a7f6853ada7a308a0206cdd82fb7fc33c00207255a84078ebcc88efef02",
+      "text": "d29a880dff27d858455111825546163995e934c5e0d76d09f38adecf9239d6cb"
+    },
+    "examples/evidence/phantom-tier-framework-hit.json": {
+      "json": "aa86a4c7680c10973c3812bdab6be2716327114a8082f85dce7e1f8ba0ea1020",
+      "markdown": "921c5a4dd0fad869f4edc7a19b5f07041c0c77339fb887b7194f49df5b9e98da",
+      "text": "cd62bc70cbcce70728fdafe34610a9aad58dfe20bd8705e09a07037b3bcdc1ae"
+    },
+    "examples/nfs-admission/missing-attempt.json": {
+      "json": "c28d0661a9a143ed8be739c198234bf8ad95c97376e15780731ed1e7b65c0eb5",
+      "markdown": "83b824a3d39f40dd0497e8b7b897cb817ee94ea3e6f05085575399878beb0c0f",
+      "text": "7847c857712f4e1bd59050ff517504b492bc4dd1df91b62a99a3e71a921054f5"
+    },
+    "examples/nfs-admission/unknown-completion-source.json": {
+      "json": "b04f7e24c96b3e688bdea3c7830034ade964fef97bc17ff9ce59d5ff6838b0d8",
+      "markdown": "d7eab01a2b4727ca30ccc2caad3c607cf58fc9b1a5ff2b3d214c93f741b96b1b",
+      "text": "d666e90b97ede60fb17376a7d2aa39641f50048aba6cfd4c7a07696fe1b16ce6"
+    },
+    "examples/nfs-admission/valid-economical.json": {
+      "json": "976aa95b9ae5ae6c24789a0e830cf5a83c4b9f63ed0816475c328de5d136bf18",
+      "markdown": "f6448ed86d3ef73e85ccd124e3d2847bacf113cf863e19ea253d982ef84d0fd6",
+      "text": "70b5165ad2aee17e4f51a520ec0ce681b1727367d3547bfcb8d47b57d23e7655"
+    },
+    "examples/nfs-admission/valid-not-economical.json": {
+      "json": "5e9191f1ef72d2c1122d18159f9dceca178443a000ba106ef73f9d2807671519",
+      "markdown": "fad79755fdd99bde35ae3de4322327a85089104da8e5425742e3d54d1d740c80",
+      "text": "ab87c009590650b042840f24e178cd7ecbd4ee284d59d2009f58f3c00987d410"
+    },
+    "examples/nfs-paired/missing-attempt.json": {
+      "json": "cfd70b70b2c06217d69569c3ec004fe18ee22cb2e5d6023dac7d38350ec23a9c",
+      "markdown": "5a005ecbb2f5310f8aabdab60d866e6aa28fce74d95c13c3f5b82762c8c8a5c1",
+      "text": "550cd47965f9fed4fcd5733e58187ef9389c320c6d65673b1daf001e8f32a0cb"
+    },
+    "examples/nfs-paired/valid-slower.json": {
+      "json": "4afa613e4abbcb77942708f1cce57c620b5983f2e85cc8cb003ea41491295f50",
+      "markdown": "d64aea6137df023a23417c9d14e4ca46d4afb218c5717b0d16a9d6dc832740bf",
+      "text": "bff4afed2c079eb932f8f744c48c1f61b8734b03de273a713603aa565af81c27"
+    }
+  }
+}

@@ -683,6 +683,9 @@ def gate1_next_steps(
     gate1 = assessment["gates"][0]
     if gate1["status"] not in {"FAIL", "UNPROVEN"}:
         return ()
+    if payload.get("schema_version") == "0.7.0":
+        # The family report lists every Gate's reasons itself.
+        return ()
     if payload.get("schema_version") in {"0.4.0", "0.5.0", "0.6.0"}:
         return (Gate1NextStep(
             title="NFS service evidence", kind="Observed or unavailable",
@@ -1931,9 +1934,18 @@ def assess_evidence(payload: Any) -> dict[str, Any]:
             return assess_nfs_admission(payload, assess_evidence)
         except (ValueError, KeyError, TypeError, IndexError, OverflowError) as exc:
             raise EvidenceError(str(exc)) from exc
+    if schema_version == "0.7.0":
+        from .nfs_family_evidence import (
+            NfsFamilyEvidenceError,
+            assess_family_document,
+        )
+        try:
+            return assess_family_document(payload)
+        except (NfsFamilyEvidenceError, KeyError, TypeError) as exc:
+            raise EvidenceError(str(exc)) from exc
     raise EvidenceError(
         "schema_version must be '0.3.0', '0.3.1', '0.3.2', '0.4.0', "
-        "'0.5.0' or '0.6.0'; "
+        "'0.5.0', '0.6.0' or '0.7.0'; "
         "normalize runs with 'kvprobe ingest'"
     )
 
@@ -1954,6 +1966,7 @@ def render_text(
         Plain-text report.
     """
     lines = [
+        *([str(assessment["banner"])] if assessment.get("banner") else []),
         f"Run: {assessment['run_id']}",
         f"Overall: {str(assessment['overall']).upper()}",
         f"Performance claims: {str(assessment['performance_claims']).upper()}",
@@ -2016,6 +2029,7 @@ def render_markdown(
     lines = [
         f"# kvprobe report — `{assessment['run_id']}`",
         "",
+        *([f"> **{assessment['banner']}**", ""] if assessment.get("banner") else []),
         f"- **Overall:** {str(assessment['overall']).upper()}",
         f"- **Performance claims:** {str(assessment['performance_claims']).upper()}",
         "- **Validated envelope:** "

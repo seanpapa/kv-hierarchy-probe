@@ -951,7 +951,15 @@ def _ingest(args: argparse.Namespace) -> int:
         reconciled without inventing a fact.
     """
     try:
-        if getattr(args, "adapter", "legacy") in {
+        if getattr(args, "adapter", "legacy") == "nfs-family":
+            if len(args.run) != 1 or args.expected_reuses is not None:
+                raise IngestError(
+                    "NFS adapters take one extracted run and no expected-reuses"
+                )
+            from .nfs_family_evidence import build_family_document
+            expected = json.loads(args.configuration.read_text(encoding="utf-8"))
+            document = build_family_document(args.run[0], args.run_id, expected)
+        elif getattr(args, "adapter", "legacy") in {
             "nfs-reference", "nfs-paired", "nfs-admission"
         }:
             if len(args.run) != 1 or args.expected_reuses is not None:
@@ -978,7 +986,7 @@ def _ingest(args: argparse.Namespace) -> int:
     else:
         try:
             if getattr(args, "adapter", "legacy") in {
-                "nfs-reference", "nfs-paired", "nfs-admission"
+                "nfs-reference", "nfs-paired", "nfs-admission", "nfs-family"
             }:
                 with args.output.open("x", encoding="utf-8") as stream:
                     stream.write(rendered)
@@ -1547,7 +1555,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     ingest_parser.add_argument("run", type=Path, nargs="+")
     ingest_parser.add_argument(
-        "--adapter", choices=("legacy", "nfs-reference", "nfs-paired", "nfs-admission"),
+        "--adapter",
+        choices=("legacy", "nfs-reference", "nfs-paired", "nfs-admission", "nfs-family"),
         default="legacy",
         help="explicit evidence path; default unchanged",
     )

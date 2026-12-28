@@ -6,13 +6,11 @@ its commit history. Data-contract versions are listed in [docs/VERSIONING.md](do
 
 ## Unreleased
 
-The NFS five-gate family code below is a partial, experimental publication. It includes
-readers, assessments, and producer and capture libraries that the caller drives through its
-own hooks: `nfs_role_producer` (`RoleHooks`), `nfs_envelope_producer` (`EnvelopeHooks`) and
-`nfs_sweep_capture` (a caller-supplied engine). It includes no host programs (nothing that
-configures an NFS export, starts serving processes or runs a campaign by itself) and no
-`report` dispatch. See
-[readers and report](docs/NFS-FIVE-GATE-EXPERIMENTAL.md) for its scope and for the
+The NFS five-gate family code below is experimental. It includes readers, assessments,
+evidence 0.7.0 with `ingest`/`report`, producer and capture libraries, and a root
+coordinator with Gate drivers that collects one tiny-reference family run on the user's own
+host. That producer has not yet completed a family run on hardware in this form. See
+[readers, report and producer](docs/NFS-FIVE-GATE-EXPERIMENTAL.md) for its scope and for the
 maintainer's tiny-reference result and its limits.
 ### Added
 - `tests/test_published_content.py` runs the RELEASING link and published-content checks
@@ -72,6 +70,42 @@ maintainer's tiny-reference result and its limits.
   compared with the campaign's own source snapshot rather than the reader's files, so a
   self-consistent modified producer is not caught by this check; the snapshot stays with the
   campaign for later comparison. See [capacity reader](docs/NFS-CAPACITY-READER-EXPERIMENTAL.md).
+- Experimental NFS five-gate family evidence `0.7.0`: `kvprobe ingest --adapter nfs-family`
+  re-reads every Gate's originals from a family run directory and writes one document with
+  the binding, contract, execution plan and file inventory but no verdict; `kvprobe report`
+  decides G1–G5 and `overall` with the family rules. A run that is not a controlled capture
+  never passes and its report starts with a "NOT A MEASUREMENT" banner. Bundled examples are
+  synthetic; reports for 0.3.x–0.6.0 are unchanged. See
+  [family evidence](docs/NFS-FAMILY-EVIDENCE-EXPERIMENTAL.md).
+- Experimental G4 capture modules as library code: `nfs_capacity_capture_scope`, `_io` and
+  `_baseline`, `nfs_scope_collector` and `nfs_proc_source`, whole copies of the maintainer's
+  reviewed capture code with SDK imports. They start no process and mount nothing; a caller's
+  host program drives them. A `public_v1` capture profile lets the capacity reader find these
+  files in a campaign's source snapshot; campaigns recorded with the maintainer's capture
+  package read as before. See [capture modules](docs/NFS-CAPACITY-READER-EXPERIMENTAL.md#capture-modules).
+- Experimental public session and sweep tools in `scripts/nfs_family/session/`, copies of
+  the maintainer's reviewed tools with LMCache's installed offload cleanup only
+  (`wakeup_reference` is refused). The capacity reader's store binding and read association
+  recognize them as a second tool profile pinned to their exact digests. The installed
+  shutdown's known limits are stated in [the five-gate page](docs/NFS-FIVE-GATE-EXPERIMENTAL.md#what-is-not-included-yet).
+- Experimental family coordinator `scripts/nfs_family/coordinator.py` (not installed): one
+  root coordinator for all five Gates with a driver per Gate path, a fresh private NFS/RDMA
+  mount and tier per Gate from an operator file with no defaults, and the session record the
+  separation check reads. Its `dry-run` writes the plan and every command a run would execute
+  without root, mount, GPU or network.
+- Experimental family producer in `scripts/nfs_family/` (not installed): the Gate drivers
+  of the maintainer's measured run with host values from the operator file, a tiny-model
+  writer, and `prepare`, `run` and `collect` in the coordinator, so the work directory is
+  the run that `ingest --adapter nfs-family` reads. A stack preflight refuses any vLLM,
+  LMCache or torch version other than the contract's and any change in the hooked classes
+  and call shapes; `prepare` and `run` repeat it. Each Gate is time-bounded. After it, its
+  leftover processes are stopped and checked, signalled only through a pidfd whose ownership
+  is checked again. An unconfirmed cleanup or an interruption starts no later Gate and is
+  recorded, unless preparing or writing the status is itself interrupted. A failed or
+  interrupted collection can be repeated without re-running a Gate. Evidence 0.7.0 `report`
+  also refuses Gate rows that contradict their own availability, plan digest, family
+  comparison status, separation record or blocks. Not yet run on hardware in this form. See
+  [producer](docs/NFS-FAMILY-PRODUCER-EXPERIMENTAL.md).
 - Family binding: a G5 run with a seal digest is re-read as a sealed live campaign.
 - Gate session record 0.2.0: `serving_processes` holds several serving processes (G4 runs
   one per capacity group); the separation check reads 0.1.0 and 0.2.0 records, with 0.1.0

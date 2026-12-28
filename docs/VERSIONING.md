@@ -28,8 +28,8 @@ and **V2** name a claim scope, not a number in any file; see [PROFILES.md](PROFI
 | Field | Written | Also read | What it versions | Defined in |
 |---|---|---|---|---|
 | `version` | `0.3.0` | — | The package | `pyproject.toml` |
-| `schema_version` | `0.3.2`, `0.4.0`, `0.5.0`, `0.6.0` | `0.3.0`, `0.3.1`, `0.3.2`, `0.4.0`, `0.5.0`, `0.6.0` | Legacy local evidence, NFS G1-only, paired NFS G1+G2, or explicit retained NFS G1+G2+G3 admission envelope | `kvprobe/ingest.py`, `kvprobe/report.py`, `kvprobe/scope_contract.py`, `kvprobe/nfs_timing.py`, `kvprobe/nfs_admission.py`, [EVIDENCE.md](EVIDENCE.md#versioned-contracts) |
-| `assessment_version` | `0.8.0` (existing paths), `0.9.0` (paired NFS), `0.11.0` (admission NFS) | — | The JSON that `report` emits | `kvprobe/report.py` (`ASSESSMENT_VERSION`), `kvprobe/nfs_timing.py`, `kvprobe/nfs_admission.py` |
+| `schema_version` | `0.3.2`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0` | `0.3.0`, `0.3.1`, `0.3.2`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0` | Legacy local evidence, NFS G1-only, paired NFS G1+G2, explicit retained NFS G1+G2+G3 admission envelope, or experimental NFS five-gate family document | `kvprobe/ingest.py`, `kvprobe/report.py`, `kvprobe/scope_contract.py`, `kvprobe/nfs_timing.py`, `kvprobe/nfs_admission.py`, `kvprobe/nfs_family_evidence.py`, [EVIDENCE.md](EVIDENCE.md#versioned-contracts) |
+| `assessment_version` | `0.8.0` (existing paths), `0.9.0` (paired NFS), `0.11.0` (admission NFS), `0.12.0` (NFS family) | — | The JSON that `report` emits | `kvprobe/report.py` (`ASSESSMENT_VERSION`), `kvprobe/nfs_timing.py`, `kvprobe/nfs_admission.py`, `kvprobe/nfs_family_evidence.py` |
 | `normalized_by.version` | `0.4.3`, `0.1.0-experimental` | — | Legacy context adapter / experimental NFS reference adapter | `kvprobe/ingest.py` (`ADAPTER_VERSION`), `kvprobe/nfs_ingest.py` (`NFS_ADAPTER_VERSION`) |
 | `manifest_version` | `0.2.1` | — | The `doctor` capability manifest | `kvprobe/doctor.py` |
 | `tier_check_version` | `0.2.1` | — | The `tier-check` result: read-only host conditions for a local PCIe NVMe run; each check records `required_for_ready`, and a required `SKIP` blocks readiness. Not Gate 1 evidence | `kvprobe/tier_check.py`, `schemas/tier-check-v0.2.1.schema.json` |
@@ -55,6 +55,8 @@ and **V2** name a claim scope, not a number in any file; see [PROFILES.md](PROFI
 | `nfs_role_assessment_version` | `0.1.0-experimental` | — | CPU-cache-on G1/G2/G3 decision from a sealed role campaign; `gateN` only for `controlled_capture`; other Gates and overall not assessed | `kvprobe/nfs_role_qualification.py` |
 | `nfs_family_binding_version` | `0.1.0-experimental` | — | Per-Gate re-verification of retained originals bound to one frozen family and execution plan, with every block to a five-gate PASS listed by kind; `overall` and `gateN` not assessed | `kvprobe/nfs_family_binding.py`, [family binding](NFS-FAMILY-BINDING-EXPERIMENTAL.md) |
 | `nfs_family_report_version` | `0.1.0-experimental` | — | G1–G5 and `overall` from one family binding record: Gate PASS only when unblocked, overall PASS only with all Gates PASS, separation `enforced` and one clock domain; economics reported apart; claims only for PASS and an `economical` G3 outcome. Not read by `kvprobe report` | `kvprobe/nfs_family_report.py`, [family report](NFS-FAMILY-REPORT-EXPERIMENTAL.md) |
+| `nfs_family_run_version` | — | `0.1.0-experimental` | Family run manifest `family-run.json` that `ingest --adapter nfs-family` reads: contract, execution plan, session records and per-Gate campaign paths inside the run | `kvprobe/nfs_family_evidence.py`, [family evidence](NFS-FAMILY-EVIDENCE-EXPERIMENTAL.md) |
+| `g4_io_capture_version` | `0.1.0-experimental` | — | Raw G4 READ completion ledger written by `kvprobe/nfs_capacity_capture_io.py`. The other capture records of the same modules (`g4_scope_capture_version`, `g4_recompute_runtime_version`, `g4_recompute_entry_version`, `scope_collection_record_version`) are written at `0.1.0-experimental` through a module constant. Field names are shared with the maintainer's capture records, so the capacity reader reads both | `kvprobe/nfs_capacity_capture_io.py`, `kvprobe/nfs_capacity_capture_scope.py`, `kvprobe/nfs_capacity_capture_baseline.py`, `kvprobe/nfs_scope_collector.py`, [capacity reader](NFS-CAPACITY-READER-EXPERIMENTAL.md#capture-modules) |
 | `nfs_g4_assessment_version` | `0.1.0-experimental` | — | G4 report of the SDK port of the maintainer's reviewed capacity reader: the same report as that reader except for the name of this version key; source identity from the campaign's snapshot | `kvprobe/nfs_capacity_policy.py`, [capacity reader](NFS-CAPACITY-READER-EXPERIMENTAL.md) |
 | `nfs_admission_plan_version` | `0.1.0-experimental` | `0.1.0-experimental` | Ex-ante tiny admission schedule with separate store/reuse recompute arms, common timing plan and declared expected reuses; not execution or Gate 3 proof | `kvprobe/nfs_admission_plan.py` |
 | `nfs_write_capture_version` | `0.1.0-experimental` | `0.1.0-experimental` | Raw WRITE callback window with retained proc originals; no store-ready, serving or Gate 3 verdict | `kvprobe/nfs_write_observation.py` |
@@ -108,6 +110,10 @@ and **V2** name a claim scope, not a number in any file; see [PROFILES.md](PROFI
   `0.1.0-experimental` contracts during their development; they do not
   permit changing frozen meanings afterwards. Original campaign bytes and stored reports are preserved;
   corrected reassessments are separate records.
+- Add experimental evidence `0.7.0` (NFS five-gate family document, read by
+  the new family assessment) and the family run manifest it is ingested from.
+  Reports for 0.3.x–0.6.0 are unchanged byte for byte, checked against
+  recorded digests of every bundled example.
 
 The registry above describes this branch. Each release below lists the contract versions it
 ships; a package release does not reset them. The [changelog](../CHANGELOG.md) describes what changed

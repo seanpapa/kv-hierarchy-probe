@@ -21,6 +21,7 @@ from .nfs_capacity_artifacts import (
     object_value,
     read_object,
 )
+from .nfs_capacity_capture_profile import tool_profile_recognized
 from .nfs_capacity_replay import (
     campaign_groups,
     check_runtime,
@@ -375,7 +376,7 @@ def verify_read_associations(campaign: Path, packet: object) -> dict[str, object
             raise _Unavailable("sealed_campaign_unavailable")
         verify_source(root, bundle)
         sources = bundle["family"]["producer_sources"]
-        if any(sources.get(name) != digest for name, digest in PROFILE.items()):
+        if not tool_profile_recognized(sources, PROFILE):
             raise _Unavailable("unsupported_capture_source_profile")
         plan = object_value(bundle["plan"], "plan")
         group = root / "groups" / str(record["group_id"])
