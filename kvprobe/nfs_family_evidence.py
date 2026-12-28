@@ -237,7 +237,9 @@ def capacity_facts(campaign: Path, serving_policy: Path) -> list[dict[str, Any]]
     Returns:
         One ``reference_facts`` record per capacity group, labelled
         ``g4-<bundle digest prefix>/<group>``. Shortfall and excess are 0
-        only for an exact byte policy, else None.
+        only for an exact byte policy, else None. A campaign without
+        ``groups/`` (a G4 that stopped before its first group) gives no
+        records; the G4 reader then decides that Gate.
 
     Raises:
         OSError: A required record is missing.
@@ -248,8 +250,11 @@ def capacity_facts(campaign: Path, serving_policy: Path) -> list[dict[str, Any]]
     data = (campaign / "bundle.json").read_bytes()
     bundle = json.loads(data)
     label = "g4-" + sha256(data).hexdigest()[:12]
-    rows = []
-    for group in sorted(p for p in (campaign / "groups").iterdir() if p.is_dir()):
+    rows: list[dict[str, Any]] = []
+    groups = campaign / "groups"
+    if not groups.is_dir():
+        return rows
+    for group in sorted(p for p in groups.iterdir() if p.is_dir()):
         rows.append(
             reference_facts(
                 label + "/" + group.name,

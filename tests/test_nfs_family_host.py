@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Public family host programs: operator mount options and import closure.
+"""Public family host programs: operator mount options, import closure, names.
 
 Synthetic only: no engine, GPU, mount or NFS is used. The host programs under
 ``scripts/nfs_family/host/`` run with that directory and
@@ -8,9 +8,11 @@ Synthetic only: no engine, GPU, mount or NFS is used. The host programs under
 
 # Standard
 from pathlib import Path
+import builtins
 import json
 import os
 import subprocess
+import symtable
 import sys
 import tempfile
 import unittest
@@ -25,6 +27,40 @@ from operator_mount import OperatorMountError, mount_options  # noqa: E402
 
 #: Every host program a family run uses.
 HOST_MODULES = sorted(p.stem for p in HOST.glob("*.py"))
+
+#: Names a module may read without binding them.
+_IMPLICIT = set(dir(builtins)) | {"__file__", "__conditional_annotations__"}
+
+
+def unbound_names(path: Path) -> set[str]:
+    """Global names that ``path`` reads but never binds.
+
+    Args:
+        path: A Python source file.
+
+    Returns:
+        Names read at module level, or as globals in any nested scope, that
+        the module neither assigns nor imports and that are not builtins.
+        Such a name raises ``NameError`` when the line runs.
+    """
+    top = symtable.symtable(path.read_text(), str(path), "exec")
+    bound = {s.get_name() for s in top.get_symbols() if s.is_assigned() or s.is_imported()}
+    found: set[str] = set()
+    tables = [top]
+    while tables:
+        table = tables.pop()
+        tables.extend(table.get_children())
+        for symbol in table.get_symbols():
+            name = symbol.get_name()
+            if (
+                symbol.is_referenced()
+                and (table is top or symbol.is_global())
+                and not (symbol.is_assigned() or symbol.is_imported())
+                and name not in bound
+                and name not in _IMPLICIT
+            ):
+                found.add(name)
+    return found
 
 
 class OperatorMountTests(unittest.TestCase):
@@ -91,6 +127,24 @@ class HostProgramTests(unittest.TestCase):
         for name in ("g123_live_wrapper.py", "g4_live_wrapper.py", "g5_live_wrapper.py"):
             with self.subTest(wrapper=name):
                 self.assertIn("mount_options(", (HOST / name).read_text())
+
+    def test_no_family_program_reads_an_unbound_name(self) -> None:
+        paths = sorted((ROOT / "scripts/nfs_family").rglob("*.py"))
+        self.assertGreaterEqual(len(paths), 30)
+        for path in paths:
+            with self.subTest(file=path.relative_to(ROOT).as_posix()):
+                self.assertEqual(unbound_names(path), set())
+
+    def test_unbound_name_check_finds_a_missing_import(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "m.py"
+            path.write_text(
+                "from os import sep\n"
+                "def f(x):\n"
+                "    y = sep\n"
+                "    return mount_options(x), y, len(x)\n"
+            )
+            self.assertEqual(unbound_names(path), {"mount_options"})
 
     def test_g4_prepare_requires_installed_offload_cleanup(self) -> None:
         text = (HOST / "g4q_prepare.py").read_text()

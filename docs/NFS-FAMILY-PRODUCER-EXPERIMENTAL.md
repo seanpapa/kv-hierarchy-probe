@@ -149,9 +149,10 @@ sudo <python> scripts/nfs_family/coordinator.py run --work <work directory>
   sudo <python> scripts/nfs_family/coordinator.py collect --work <work directory>
   ```
 
-  Do the same after an interrupted `run`. A Gate that stopped early has no
-  sealed originals or no complete session record, and the report shows it
-  as missing or its separation as not established.
+  Do the same after an interrupted `run`. A Gate that stopped early may
+  have no sealed originals, incomplete originals or no complete session
+  record. The report then shows it as missing, as not re-verified, or its
+  separation as not established, and the family does not pass.
 
 **7. Ingest and report.**
 
@@ -179,9 +180,11 @@ explains what the report decides.
   criterion and needs an LMCache upstream fix.
 - **Installed offload server.** The maintainer's measured run used a private
   offload server. It avoids an abort in the installed
-  `ZMQOffloadServer.close()`. Whether the installed server shuts down
-  cleanly in every Gate has not been observed yet. A failure is recorded,
-  not hidden. Details:
+  `ZMQOffloadServer.close()`. In the maintainer's first run of this
+  producer on hardware, the installed server aborted while closing in every
+  Gate that started serving, after that Gate's requests had completed. The
+  Gate decisions and seals were not affected. The abort is recorded, not
+  hidden: the Gate's execution status is `not_clean`. Details:
   [five-gate page](NFS-FIVE-GATE-EXPERIMENTAL.md#what-is-not-included-yet).
 - **Fragile hook points.** The drivers replace LMCache backend methods to
   record direct reads. An LMCache change can break them. `preflight` refuses

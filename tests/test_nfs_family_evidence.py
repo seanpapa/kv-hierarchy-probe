@@ -16,6 +16,7 @@ import copy
 import io
 import json
 import os
+import shutil
 import unittest
 
 # First Party
@@ -194,6 +195,13 @@ class FactsTests(FamilyRun, unittest.TestCase):
         self.assertNotIn(str(self.tmp), json.dumps(g4 + [g5]))
 
 
+    def test_campaign_that_stopped_before_any_group_gives_no_facts(self) -> None:
+        shutil.rmtree(self.tmp / "G4" / "groups")
+        self.assertEqual(
+            capacity_facts(self.tmp / "G4", self.tmp / "G4-serving/policy.json"), []
+        )
+
+
 class IngestTests(FamilyRun, unittest.TestCase):
     """Ingest re-reads originals, stores no verdict and keeps paths inside."""
 
@@ -262,6 +270,19 @@ class IngestTests(FamilyRun, unittest.TestCase):
         rows = {r["gate"]: r for r in self.document()["binding"]["gates"]}
         self.assertEqual(rows["G5"]["availability"], "missing")
         self.assertIn("G5:originals_missing", self.document()["binding"]["blocking"])
+
+    def test_g4_that_stopped_before_any_group_is_reported_not_refused(self) -> None:
+        shutil.rmtree(self.tmp / "G4" / "groups")
+        fakes = self.fakes()
+        del fakes["G4"]
+        document = build_family_document(
+            self.tmp, "synthetic-family", reverifiers=fakes
+        )
+        row = next(r for r in document["binding"]["gates"] if r["gate"] == "G4")
+        self.assertNotEqual(row["availability"], "available")
+        assessment = assess_evidence(self.enforced(document))
+        self.assertEqual(assessment["gates"][3]["status"], "UNPROVEN")
+        self.assertEqual(assessment["overall"], "UNPROVEN")
 
     def test_refusal_text_names_no_absolute_path(self) -> None:
         fakes = self.fakes()

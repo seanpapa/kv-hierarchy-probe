@@ -45,6 +45,7 @@ from kvprobe.nfs_scope_collector import (  # noqa: E402
     Recipe,
     assess_collection,
 )
+from operator_mount import mount_options  # noqa: E402
 from sweep_campaign import clock_domain, execute_group  # noqa: E402
 from sweep_common import campaign_groups, validate_bundle, write_json  # noqa: E402
 import run_sweep  # noqa: E402
