@@ -13,7 +13,7 @@ and **V2** name a claim scope, not a number in any file; see [PROFILES.md](PROFI
 | Rule | |
 |---|---|
 | Format | `MAJOR.MINOR.PATCH`. The package follows PEP 440 (`0.1.0` is the first public release). |
-| Before 1.0 | An **incompatible** change bumps MINOR (`0.2.x` → `0.3.0`). A compatible addition or a correction bumps PATCH. |
+| Before 1.0 | An **incompatible** change bumps MINOR (`0.2.x` → `0.3.0`). A new evidence version also bumps MINOR, even when it is compatible (`0.3.x` → `0.4.0` added evidence `0.7.0`). Any other compatible addition, or a correction, bumps PATCH. |
 | Verdicts | A change that alters the verdict or exit status of a document the report already accepts is incompatible. A change to the wording of a reason or result alone is a correction. |
 | From 1.0 | Semantic versioning: incompatible → MAJOR, compatible addition → MINOR, correction → PATCH. |
 | `-experimental` | Marks a contract whose producer has not passed acceptance. Removing the suffix is itself a recorded change. |
@@ -27,7 +27,7 @@ and **V2** name a claim scope, not a number in any file; see [PROFILES.md](PROFI
 
 | Field | Written | Also read | What it versions | Defined in |
 |---|---|---|---|---|
-| `version` | `0.3.0` | — | The package | `pyproject.toml` |
+| `version` | `0.4.0` | — | The package | `pyproject.toml` |
 | `schema_version` | `0.3.2`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0` | `0.3.0`, `0.3.1`, `0.3.2`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0` | Legacy local evidence, NFS G1-only, paired NFS G1+G2, explicit retained NFS G1+G2+G3 admission envelope, or experimental NFS five-gate family document | `kvprobe/ingest.py`, `kvprobe/report.py`, `kvprobe/scope_contract.py`, `kvprobe/nfs_timing.py`, `kvprobe/nfs_admission.py`, `kvprobe/nfs_family_evidence.py`, [EVIDENCE.md](EVIDENCE.md#versioned-contracts) |
 | `assessment_version` | `0.8.0` (existing paths), `0.9.0` (paired NFS), `0.11.0` (admission NFS), `0.12.0` (NFS family) | — | The JSON that `report` emits | `kvprobe/report.py` (`ASSESSMENT_VERSION`), `kvprobe/nfs_timing.py`, `kvprobe/nfs_admission.py`, `kvprobe/nfs_family_evidence.py` |
 | `normalized_by.version` | `0.4.3`, `0.1.0-experimental` | — | Legacy context adapter / experimental NFS reference adapter | `kvprobe/ingest.py` (`ADAPTER_VERSION`), `kvprobe/nfs_ingest.py` (`NFS_ADAPTER_VERSION`) |
@@ -74,18 +74,32 @@ and **V2** name a claim scope, not a number in any file; see [PROFILES.md](PROFI
 
 ## History
 
-### Unreleased
+The registry above is the current state of `main`. Each release below lists the contract versions it
+ships; a package release does not reset them. The [changelog](../CHANGELOG.md) describes what changed
+for a user.
+
+### 0.4.0 — 2026-12-29
+
+- **Package:** `0.3.0` → `0.4.0`. Every change is compatible; the minor bump follows the
+  new-evidence-version rule above.
+- **Evidence:** written `0.3.2`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`; read `0.3.0`, `0.3.1`,
+  `0.3.2`, `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0`. Default ingest remains local `0.3.2`.
+- **Assessments:** existing paths `0.8.0`, paired NFS `0.9.0`, admission NFS `0.11.0`,
+  NFS family `0.12.0`. The contracts added below start at `0.1.0-experimental` (the Gate
+  session record is also read at `0.2.0-experimental`, and the sweep plan at
+  `0.2.0-experimental`); the registry lists them all. Contracts not named below keep their
+  `0.3.0` versions.
 
 - Add an experimental NFS sweep plan contract for ordered working sets and explicit
   distinct-entry batches. It declares future attempts without executing them.
 - Add an experimental raw operation capture/replay contract binding those plans to
   per-request engine observations and NFS counter originals. No configured live
   runner, service qualification or NFS G4/G5 assessment is added. Existing
-  contracts and the package version are unchanged.
+  contracts are unchanged.
 - Add experimental NFS Gate 5 policy, batch witness and assessment contracts. They
   qualify plan-ordered distinct-entry batches and report the contiguous envelope
-  through a new path; evidence 0.4.0/0.5.0/0.6.0, the NFS client qualification,
-  existing assessments and the package version are unchanged.
+  through a new path; evidence 0.4.0/0.5.0/0.6.0, the NFS client qualification and
+  existing assessments are unchanged.
 - Add an M1–M5 adapter that writes the Gate 5 batch witness from producer records
   under the same `nfs_envelope_batch_version`, and a `retained_replay` policy
   provenance that never qualifies a batch.
@@ -114,10 +128,6 @@ and **V2** name a claim scope, not a number in any file; see [PROFILES.md](PROFI
   the new family assessment) and the family run manifest it is ingested from.
   Reports for 0.3.x–0.6.0 are unchanged byte for byte, checked against
   recorded digests of every bundled example.
-
-The registry above describes this branch. Each release below lists the contract versions it
-ships; a package release does not reset them. The [changelog](../CHANGELOG.md) describes what changed
-for a user.
 
 ### 0.3.0 — 2026-12-04
 

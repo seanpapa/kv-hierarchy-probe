@@ -4,15 +4,23 @@ The public history of this repository starts at its first release. Development b
 in a private repository; the first entry summarizes what that work produced rather than reproducing
 its commit history. Data-contract versions are listed in [docs/VERSIONING.md](docs/VERSIONING.md).
 
-## Unreleased
+## 0.4.0 — 2026-12-29
 
-The NFS five-gate family code below is experimental. It includes readers, assessments,
-evidence 0.7.0 with `ingest`/`report`, producer and capture libraries, and a root
-coordinator with Gate drivers that collects one tiny-reference family run on the user's own
-host. The maintainer has run that producer once through the tiny-reference workflow on
-their own host. See
-[readers, report and producer](docs/NFS-FIVE-GATE-EXPERIMENTAL.md) for its scope and for the
-maintainer's tiny-reference result and its limits.
+This minor version adds an experimental NFS five-gate family path: evidence 0.7.0, which
+`ingest --adapter nfs-family` writes from one family run and `report` judges for G1–G5 and
+`overall`, together with the family readers, binding and report, producer and capture
+libraries, and a root coordinator with Gate drivers that collects one tiny-reference family
+run on the user's own host. Every change is compatible: reports for evidence 0.3.x–0.6.0 are
+unchanged byte for byte. The minor bump marks the new evidence version (see
+[VERSIONING](docs/VERSIONING.md)).
+
+The family path is limited to the tiny BF16 TP=1 reference on one endpoint, and a run that is
+not a controlled capture never passes. The maintainer's tiny-reference family series, and one
+run of the producer on their own host, passed G1–G5 and `overall` for that family only, with
+Gate 3 `not_economical` (performance claims suppressed) and Gate 5 at c1–c2. Their originals
+are not published; bundled family examples are synthetic. See
+[readers, report and producer](docs/NFS-FIVE-GATE-EXPERIMENTAL.md) for its scope and limits.
+
 ### Added
 - `tests/test_published_content.py` runs the RELEASING link and published-content checks
   (relative links and anchors resolve; no home path, non-documentation address or real e-mail
@@ -137,7 +145,6 @@ maintainer's tiny-reference result and its limits.
 - Label the Gate 1 examples by their actual measured/synthetic provenance.
 
 The documentation corrections above do not change existing behavior or contracts.
-The package version is unchanged.
 
 ## 0.3.0 — 2026-12-04
 

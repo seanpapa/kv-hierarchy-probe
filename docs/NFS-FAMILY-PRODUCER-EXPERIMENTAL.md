@@ -1,4 +1,4 @@
-# Experimental NFS five-gate family producer (unreleased)
+# Experimental NFS five-gate family producer
 
 This page explains how to collect one tiny-reference five-gate family run on
 your own host. The collected run is the directory that `kvprobe ingest

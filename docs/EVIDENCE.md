@@ -61,7 +61,7 @@ future implementation must test both. See [Measurement profiles and version dire
 | `0.4.0` | Explicit NFS G1 reference; package 0.3.0 | `ingest --adapter nfs-reference`; G2-5 remain unsupported. |
 | `0.5.0` | Paired NFS contract; package 0.3.0 | `ingest --adapter nfs-paired`; evaluates qualified paired G1+G2 evidence. One hardware run so far, by the maintainer, with unpublished raw data; bundled examples are synthetic. G3–5 remain unsupported. |
 | `0.6.0` | Admission contract; package 0.3.0 | `ingest --adapter nfs-admission`; retains separate S/R baselines, store/reuse originals and every planned attempt. G4/5 unsupported; G1–G3 PASS is overall PARTIAL with numerical claims withheld. See [admission procedure](NFS-ADMISSION-EXPERIMENTAL.md). |
-| `0.7.0` | Experimental NFS five-gate family; unreleased | `ingest --adapter nfs-family`; one document per family run: the family binding after re-reading every Gate's originals, contract, execution plan and file inventory, no stored verdict. A run that is not a controlled capture never passes. Bundled examples are synthetic. See [family evidence](NFS-FAMILY-EVIDENCE-EXPERIMENTAL.md). |
+| `0.7.0` | Experimental NFS five-gate family; package 0.4.0 | `ingest --adapter nfs-family`; one document per family run: the family binding after re-reading every Gate's originals, contract, execution plan and file inventory, no stored verdict. A run that is not a controlled capture never passes. Bundled examples are synthetic. See [family evidence](NFS-FAMILY-EVIDENCE-EXPERIMENTAL.md). |
 
 Unsupported versions are refused with a message naming `kvprobe ingest`; no configuration or provenance
 is guessed to upgrade an old document. Normalize retained measurement outputs using the appropriate

@@ -1,6 +1,6 @@
-# Experimental NFS five-gate family: readers, report and producer (unreleased)
+# Experimental NFS five-gate family: readers, report and producer
 
-This page says what the unreleased NFS five-gate family code does, what it
+This page says what the experimental NFS five-gate family code in package 0.4.0 does, what it
 does not do yet, and what the maintainer's own measurement shows. The
 readers, assessments, evidence 0.7.0 with `ingest`/`report`, the producer
 and capture libraries, and the host programs that collect a family run are

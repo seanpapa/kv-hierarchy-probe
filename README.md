@@ -141,30 +141,39 @@ The picture above draws three tiers. The established five-gate operational workf
 NVMe. Package 0.3.0 includes three NFS/RDMA evidence paths: `nfs-reference` (0.4.0) assesses
 G1 only, `nfs-paired` (0.5.0) assesses matched G1+G2 evidence, and
 [`nfs-admission` (0.6.0)](docs/NFS-ADMISSION-EXPERIMENTAL.md) adds retained store/reuse G3 assessment.
-These are assessment capabilities; establishing service on a particular host requires that run's
+Package 0.4.0 adds an experimental fourth,
+[`nfs-family` (0.7.0)](docs/NFS-FIVE-GATE-EXPERIMENTAL.md), which assesses G1–G5 and `overall`
+for one tiny-reference five-gate family run. These are assessment capabilities; establishing service on a particular host requires that run's
 qualified evidence. The local five-gate workflow is unchanged.
 
-**NFS hardware runs so far.** The maintainer has run two NFS campaigns on their own
-hardware. The paired comparison (three pairs) passed Gates 1 and 2. The admission campaign
+**NFS hardware runs so far.** Before the five-gate family, the maintainer ran two NFS
+campaigns on their own hardware. The paired comparison (three pairs) passed Gates 1 and 2. The admission campaign
 (three entries) passed Gates 1–3; retrieval was slower than recompute and admission was
 NOT_ECONOMICAL. Gates 4–5 were not measured, so both results are PARTIAL and the report
 makes no performance claim. The raw data is not published, so these runs cannot be checked
 from this repository. The bundled paired and admission examples are synthetic, not data
 from these runs. Neither campaign is an independent reproduction or a general NFS
-performance result.
+performance result. The maintainer then ran one tiny-reference five-gate family series and,
+with the public [family producer](docs/NFS-FAMILY-PRODUCER-EXPERIMENTAL.md), one family run on
+their own host. Both passed G1–G5 and `overall` for that tiny-reference family only, with Gate
+separation enforced, Gate 3 `not_economical` (performance claims suppressed) and Gate 5 at
+c1–c2 after an explicit upper-tier clear. Their originals are not published either, and the
+bundled family examples are synthetic. They are not an independent reproduction or a result
+for other hosts, stacks, models or sizes.
 
 REMOTE splits by how the storage is attached.
 
-Try [paired NFS reports](docs/NFS-PAIRED-QUICKSTART.md) or
-[admission validity and economic findings](docs/NFS-ADMISSION-EXPERIMENTAL.md) without a GPU.
-Both guides separate synthetic reports from retained-originals ingest.
+Try [paired NFS reports](docs/NFS-PAIRED-QUICKSTART.md),
+[admission validity and economic findings](docs/NFS-ADMISSION-EXPERIMENTAL.md) or
+[five-gate family reports](docs/NFS-FAMILY-EVIDENCE-EXPERIMENTAL.md) without a GPU.
+Each guide separates synthetic reports from retained-originals ingest.
 
 | Tier in the picture | Role in this repository | Evidence today | Gate support today | Next |
 |---|---|---|---|---|
 | **NVMe** (local) — verified paths: buffered POSIX, LMCache native GDS and NIXL static `GDS_MT`; NIXL POSIX/mode-matrix paths are implemented but are not part of this verified set | The tier under test | Per-request bytes on the tier's block device (cgroup `io.stat`, filtered to that device); host-wide `nvidia-fs` as corroboration | **Gate 1 can pass** — the three named paths were verified on a single-path device with native NVMe multipath disabled (`nvme_core` `multipath=N`) | Check byte attribution under native or dm multipath |
 | **DRAM** — CPU memory (LMCache's local CPU cache) | The upper tier that Gates 3 and 4 compare against | Inferred only: zero device read with TTFT well below recompute | **Gate 1 cannot pass** — no per-request byte counter for memory; the classification is a heuristic | An evidence source for memory-tier hits |
 | **REMOTE · block attachment** — e.g. an NVMe-oF namespace mounted on the GPU server | Same path as local NVMe in principle: the namespace is a local block device | Same counters as local NVMe | **Gate 1 is not hardware-verified.** Native GDS availability depends on the platform, filesystem and transport; the reference runbook refuses `use_compat_mode: true`. The POSIX arm does not require a native GDS path. Fabric multipath splits the device the bytes are recorded on, and that is unverified (row above). Initiator bytes prove transfer from the target, not whether the target served them from cache or media | Hardware check over RDMA and TCP, single path and multipath |
-| **REMOTE · NFS/RDMA reference** | One endpoint's lower tier; tiny BF16 TP=1, serialized single-chunk reference | Requires qualified retained originals and request-aligned NFS-service payload counters. Execution originals are external; bundled paired/admission reports are synthetic | **Included in package 0.3.0:** `nfs-reference` (0.4.0) assesses G1, `nfs-paired` (0.5.0) G1+G2, and `nfs-admission` (0.6.0) G1–G3. Passing the supported gates still yields `PARTIAL`; performance claims remain suppressed. G4/5 are unsupported; the external-originals limitation above applies | Live producer setup guidance and integrated client-cache-negative coverage ([reference path](docs/NFS-RDMA-EXPERIMENTAL.md)); [paired quickstart](docs/NFS-PAIRED-QUICKSTART.md), [admission guide](docs/NFS-ADMISSION-EXPERIMENTAL.md) |
+| **REMOTE · NFS/RDMA reference** | One endpoint's lower tier; tiny BF16 TP=1, serialized single-chunk reference | Requires qualified retained originals and request-aligned NFS-service payload counters. Execution originals are external; bundled paired/admission reports are synthetic | **Included in package 0.3.0:** `nfs-reference` (0.4.0) assesses G1, `nfs-paired` (0.5.0) G1+G2, and `nfs-admission` (0.6.0) G1–G3; passing them still yields `PARTIAL`, and these three paths do not assess G4/5. **Added in package 0.4.0 (experimental):** `nfs-family` (0.7.0) assesses G1–G5 and `overall` for one tiny-reference family run, which can pass only as a controlled capture. Performance claims stay suppressed unless the family passes with an economical Gate 3; the external-originals limitation above applies | A run of the [family producer](docs/NFS-FAMILY-PRODUCER-EXPERIMENTAL.md) on another host and integrated client-cache-negative coverage ([reference path](docs/NFS-RDMA-EXPERIMENTAL.md), [five-gate family](docs/NFS-FIVE-GATE-EXPERIMENTAL.md)); [paired quickstart](docs/NFS-PAIRED-QUICKSTART.md), [admission guide](docs/NFS-ADMISSION-EXPERIMENTAL.md) |
 | **REMOTE · other file/object attachment** — object storage, network KV stores and other NFS stacks/layouts | Planned: as one endpoint's lower tier once a qualified evidence adapter exists; shared-cache and prefill/decode use belong to the disaggregated profile ([PROFILES](docs/PROFILES.md)) | The local block-device counter cannot establish their KV payload transfer | **Not established** by the current reference adapters | An evidence adapter and controlled validation for the intended stack and path |
 
 **The gates are stack-agnostic; the reference scripts are not.** Any adapter must provide:
@@ -209,9 +218,11 @@ one. See [Profiles and version direction](docs/PROFILES.md).
 
 ## Project status
 
-**Latest release: `v0.3.0` (2026-12-04)**, which adds explicit NFS/RDMA evidence paths for Gate 1,
+**Latest release: `v0.4.0` (2026-12-29)**, which adds an experimental NFS five-gate family path:
+evidence 0.7.0 with `ingest`/`report` for G1–G5 and `overall`, and a producer that collects one
+tiny-reference family run. `v0.3.0` (2026-12-04) added explicit NFS/RDMA evidence paths for Gate 1,
 paired Gates 1–2 and admission Gates 1–3 (limited checkpoints whose overall result stays `PARTIAL`)
-and refuses legacy evidence that mixes NFS service scope with block-device identity; `v0.2.1`
+and refused legacy evidence that mixes NFS service scope with block-device identity; `v0.2.1`
 (2026-11-26) let a host without GDS produce Gate 5 on the POSIX arm, added host preparation to the
 runbook and fixed its image check; `v0.2.0` (2026-11-19)
 tightened the Gate 3 and Gate 4 pass conditions, `v0.1.1` (2026-11-15) added `tier-check`, and the
