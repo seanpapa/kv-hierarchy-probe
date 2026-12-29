@@ -192,7 +192,7 @@ class PublicTextTests(unittest.TestCase):
     def test_capture_modules_name_no_private_source_generator_or_label(self) -> None:
         """The pattern is split so this file does not hold the names it looks for."""
         forbidden = re.compile(
-            r"(?i)\bprivate\b(?!_rdma)|port_g4" + "_reader|integration\s+step"
+            r"(?i)\bprivate\b(?!_rdma)|port_g4" + r"_reader|integration\s+step"
             r"|\bqualification/|producer/tools|\(sha256\s+[0-9a-f]{12}\)"
             r"|/(?:Users|home)/|(?-i:\bF[0-9]-[0-9]\b)"
         )

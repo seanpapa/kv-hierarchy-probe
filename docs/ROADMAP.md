@@ -1,12 +1,13 @@
 # Roadmap and known limitations
 
-> Reviewed: 2026-12-04. This page states what the probe does not verify yet and what is planned.
+> Reviewed: 2026-12-29. This page states what the probe does not verify yet and what is planned.
 > It is not a schedule. Items move or close through pull requests that update this page.
 
 **Verified today:** the established five-gate operational workflow uses local NVMe. A controlled,
 serialized NFS/RDMA reference request has also passed Gate 1; its adapter is included in package 0.3.0
 and assesses Gate 1 only. See [Scope — what is verified today](../README.md#scope--what-is-verified-today).
-The separate 0.5.0 paired contract is also included in package 0.3.0.
+The separate 0.5.0 paired contract is also included in package 0.3.0. Package 0.4.0 adds the
+experimental five-gate family path (evidence 0.7.0), described under [Next](#next).
 
 The maintainer has run a paired NFS campaign (Gates 1 and 2 passed) and an admission
 campaign (Gates 1–3 passed) on their own hardware, both overall PARTIAL. Their raw data is
@@ -53,8 +54,10 @@ host, following its [guide](NFS-FAMILY-PRODUCER-EXPERIMENTAL.md) alone, with the
 those originals are not published either. No run on another host is recorded.
 Planned next: a `kvprobe` command to plan a family run
 and to run a demo; a release anchor that ties a run to a released version; Gate drivers rewritten
-as general code instead of the maintainer's host programs; and a `run-status.json` write that a
-repeated interruption cannot leave empty.
+as general code instead of the maintainer's host programs; a `run-status.json` write that a
+repeated interruption cannot leave empty; Gate driver exit codes and run summaries that agree
+across Gates and report an abnormal child shutdown apart from the Gate decision; and synthetic
+family examples that regenerate identically from fixed synthetic metadata.
 - **Closes when:** a public user can collect, read and report one tiny-reference family run by
   following the documentation alone.
 
@@ -96,6 +99,7 @@ in a release yet. Details are in the [CHANGELOG](../CHANGELOG.md).
 | NFS admission evidence | An explicit `ingest --adapter nfs-admission` (evidence 0.6.0) checks store completion, physical entry binding, WRITE/READ controls and every planned attempt before judging Gate 3 validity and admission economics; a valid slower or `NOT_ECONOMICAL` result can pass Gate 3. Four GPU-free synthetic examples show the decisions. Gates 4–5 remain unsupported, so the overall result stays `PARTIAL` ([admission guide](NFS-ADMISSION-EXPERIMENTAL.md)) | #43 | `0.3.0` |
 | NFS five-gate family readers (partial) | Experimental Python readers and offline assessments for G1–G5 under one frozen family contract, a family binding that re-reads every Gate's originals, and a family report that keeps economics apart from validity. Producer and capture libraries driven by caller hooks are included; host programs, an evidence version and `report` dispatch are not yet. Synthetic tests only. The maintainer's tiny-reference family series passed G1–G5 for that family only, with Gate 3 `not_economical` and claims suppressed ([readers and report](NFS-FIVE-GATE-EXPERIMENTAL.md)) | #46 | `0.4.0` |
 | NFS five-gate family evidence and producer | Evidence 0.7.0: `ingest --adapter nfs-family` re-reads every Gate's originals into one document and `report` decides G1–G5 and `overall`; a run that is not a controlled capture never passes. A root coordinator with the Gate drivers collects one tiny-reference family run from an operator file, after a preflight that refuses an unpinned vLLM/LMCache/torch stack. The maintainer completed the documented tiny-reference workflow once on one host they control; the producer Status gives the bounded result and remaining limits ([producer](NFS-FAMILY-PRODUCER-EXPERIMENTAL.md), [family evidence](NFS-FAMILY-EVIDENCE-EXPERIMENTAL.md)) | #47 | `0.4.0` |
+| Small corrections after 0.4.0 | The README NFS row says which paths are serialized single-chunk requests and that the family run reaches Gate 5 at c1–c2; a test pattern no longer raises a `SyntaxWarning` | #49 | `unreleased` |
 
 The Gate 4 write counter is host-wide; an observed write does not place the entry on the target
 device. A Gate 3 `fallback` remains unsplit, as a documented limit
