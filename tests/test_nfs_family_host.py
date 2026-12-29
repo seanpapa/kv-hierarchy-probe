@@ -39,8 +39,7 @@ def unbound_names(path: Path) -> set[str]:
     time. It catches the common case of a missing import. Known false
     positives: names that come from ``from x import *``. Known false
     negatives: a name bound only on some paths (a conditional import, an
-    assignment in an unused function) and names served by a module
-    ``__getattr__``.
+    assignment in an unused function).
 
     Args:
         path: A Python source file.
