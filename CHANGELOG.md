@@ -4,6 +4,16 @@ The public history of this repository starts at its first release. Development b
 in a private repository; the first entry summarizes what that work produced rather than reproducing
 its commit history. Data-contract versions are listed in [docs/VERSIONING.md](docs/VERSIONING.md).
 
+## Unreleased
+
+### Fixed
+
+- The README NFS row no longer labels the whole row serialized single-chunk: that applies to the
+  evidence 0.4.0–0.6.0 paths, while the family run (0.7.0) reaches Gate 5 at c1–c2. Scope and
+  verdicts are unchanged.
+- A test's forbidden-name pattern is written as a raw string, so compiling the tests no longer
+  raises a `SyntaxWarning`. The pattern is unchanged.
+
 ## 0.4.0 — 2026-12-29
 
 This minor version adds an experimental NFS five-gate family path: evidence 0.7.0, which
