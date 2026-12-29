@@ -16,7 +16,7 @@ SOURCES = sorted((ROOT / "kvprobe").glob("*.py")) + sorted(
     (ROOT / "scripts").glob("*.py")
 )
 VERSION_LITERAL = re.compile(r'"([0-9]+\.[0-9]+\.[0-9]+(?:[.-][0-9A-Za-z.]+)?)"')
-WRITTEN_FIELD = re.compile(r'"([a-z_]+_version)"\s*:')
+WRITTEN_FIELD = re.compile(r'"([a-z][a-z0-9_]*_version)"\s*:')
 RELEASE_HEADING = re.compile(
     r"^#{2,3} ([0-9]+\.[0-9]+\.[0-9]+) — [0-9]{4}-[0-9]{2}-[0-9]{2}", re.MULTILINE
 )
