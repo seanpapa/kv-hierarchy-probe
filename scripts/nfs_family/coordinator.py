@@ -991,7 +991,12 @@ def run(work: Path) -> dict[str, Any]:
 
 
 def extract_campaign(archive: Path, seal: Path, target: Path) -> None:
-    """Extract the G4 inner campaign archive and check it against its seal.
+    """Extract the G4 inner campaign archive, check it and place its seal.
+
+    The seal is written outside the archive. After the extracted files match
+    its inventory, it is copied to ``target/seal.json``, where the G4 reader
+    looks for it: the serving input records the seal digest, and a campaign
+    without its seal is refused.
 
     Args:
         archive: ``campaign.tar.gz`` written when the campaign was sealed.
@@ -1024,6 +1029,9 @@ def extract_campaign(archive: Path, seal: Path, target: Path) -> None:
     }
     if actual != inventory:
         raise CoordinatorError("G4 campaign archive differs from its seal inventory")
+    if "seal.json" in actual:
+        raise CoordinatorError("G4 campaign archive holds its own seal")
+    shutil.copyfile(seal, target / "seal.json")
 
 
 #: What ``collect`` writes besides ``family-run.json``: derived copies only,

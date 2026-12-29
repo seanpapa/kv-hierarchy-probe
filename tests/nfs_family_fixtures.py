@@ -142,7 +142,7 @@ class FamilyFixture:
             "evidence_provenance": "controlled_capture",
             "plan_sha256": self.digests["G5"],
             "required_levels": [1, 2],
-            "qualified_envelope": {"from": 1, "to": 2},
+            "qualified_envelope": {"min_concurrency": 1, "max_concurrency": 2},
         }
 
     def fakes(self) -> dict[str, Any]:

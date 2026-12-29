@@ -181,14 +181,15 @@ explains what the report decides.
   criterion and needs an LMCache upstream fix.
 - **Installed offload server.** The maintainer's measured run used a private
   offload server. It avoids an abort in the installed
-  `ZMQOffloadServer.close()`. In the maintainer's first run of this
-  producer on hardware, the installed server aborted while closing in every
-  Gate that started serving, after that Gate's requests had completed. The
-  Gate decisions and seals were not affected. The abort is kept in each
-  Gate's lifecycle records, where the serving process ends by a signal.
-  Gates 1–3 then record their execution as `not_clean`. The Gate 5 wrapper
-  can still exit 0 for a verified decision, so its exit code does not show
-  a clean shutdown. Details:
+  `ZMQOffloadServer.close()`. In the maintainer's first two runs of this
+  producer on hardware, the installed server aborted while closing after a
+  Gate's requests had completed: in every Gate that started serving in the
+  first run, and in some Gates in the second. The Gate decisions and seals
+  were not affected. An abort is kept in that Gate's lifecycle records,
+  where the serving process ends by a signal. Gates 1–3 then record their
+  execution as `not_clean`. The Gate 5 wrapper can still exit 0 for a
+  verified decision, so its exit code does not show a clean shutdown.
+  Details:
   [five-gate page](NFS-FIVE-GATE-EXPERIMENTAL.md#what-is-not-included-yet).
 - **Fragile hook points.** The drivers replace LMCache backend methods to
   record direct reads. An LMCache change can break them. `preflight` refuses

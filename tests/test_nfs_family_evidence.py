@@ -33,9 +33,11 @@ from kvprobe.nfs_family_evidence import (
 )
 from kvprobe.nfs_role_plan import write_execution_plan
 from kvprobe.nfs_sweep_plan import sweep_plan_sha256, validate_sweep_plan
+from kvprobe.nfs_envelope import read_envelope
 from kvprobe.report import EvidenceError, assess_evidence, render_markdown, render_text
 
 # Local
+from nfs_envelope_fixtures import Campaign
 from nfs_family_fixtures import FamilyFixture, facts_like_contract
 import nfs_role_fixtures
 
@@ -360,6 +362,20 @@ class ReportTests(FamilyRun, unittest.TestCase):
         self.assertEqual(assessment["gates"][4]["result"], "qualified levels c1-c2")
         self.assertEqual(assessment["validated_envelope"], {"max_concurrency": 2})
         self.assertNotIn("3", render_text(assessment).split("Gate 2")[1].split("\n")[0])
+
+    def test_envelope_in_the_g5_reader_shape_is_shown(self) -> None:
+        root = self.tmp / "envelope-reader"
+        root.mkdir()
+        campaign = Campaign(root)
+        campaign.witnesses()
+        envelope = read_envelope(root)["qualified_envelope"]
+        self.assertEqual(envelope, {"min_concurrency": 1, "max_concurrency": 2})
+        self.reports["G5"]["qualified_envelope"] = envelope
+        assessment = assess_evidence(self.enforced(self.document()))
+        self.assertEqual(assessment["overall"], "PASS")
+        self.assertEqual(assessment["gates"][4]["result"], "qualified levels c1-c2")
+        self.assertEqual(assessment["validated_envelope"], {"max_concurrency": 2})
+        self.assertIn("Validated envelope: concurrency <= 2", render_text(assessment))
 
     def test_without_separation_records_overall_is_unproven(self) -> None:
         assessment = assess_evidence(self.document())

@@ -363,8 +363,8 @@
             2
           ],
           "qualified_envelope": {
-            "from": 1,
-            "to": 2
+            "min_concurrency": 1,
+            "max_concurrency": 2
           }
         },
         "report_sha256": "43945b9a2cd9f351a88c702db9d7aa2ab30a9efc339a63933dd8f06b015b3d7f",

@@ -33,6 +33,7 @@ SCRIPTS = ROOT / "scripts/nfs_family"
 sys.path.insert(0, str(SCRIPTS))
 
 # First Party
+from kvprobe.nfs_capacity_artifacts import file_digest  # noqa: E402
 from kvprobe.nfs_family_contract import validate_family_contract  # noqa: E402
 from kvprobe.nfs_family_evidence import (  # noqa: E402
     assess_family_document,
@@ -1156,9 +1157,11 @@ class CollectTests(unittest.TestCase):
         with self.assertRaises(coordinator.CoordinatorError):
             coordinator.collect(self.work)
 
-    def g4_archive(self, change: bool = False) -> None:
+    def g4_archive(self, change: bool = False, own_seal: bool = False) -> None:
         ready = self.work / "g4-x"
         files = {"bundle.json": b"{}", "groups/g/lifecycle.json": b"{}"}
+        if own_seal:
+            files["seal.json"] = b"{}"
         with tarfile.open(ready / "campaign.tar.gz", "w:gz") as tar:
             for name, data in files.items():
                 path = self.work / "src" / name
@@ -1182,6 +1185,20 @@ class CollectTests(unittest.TestCase):
         self.assertEqual(
             json.loads((self.work / "G4/model-config.json").read_text()), CONFIG
         )
+        # The G4 reader recomputes the seal digest the serving input records.
+        for name in ("bundle.json", "seal.json"):
+            with self.subTest(file=name):
+                self.assertEqual(
+                    file_digest(self.work / "G4/campaign" / name),
+                    file_digest(self.work / "g4-x/campaign" / name)
+                    if name == "seal.json"
+                    else sha256(b"{}").hexdigest(),
+                )
+
+    def test_g4_archive_that_holds_its_own_seal_is_refused(self) -> None:
+        self.g4_archive(own_seal=True)
+        with self.assertRaisesRegex(coordinator.CoordinatorError, "own seal"):
+            coordinator.collect(self.work)
 
     def test_g4_campaign_that_differs_from_its_seal_is_refused(self) -> None:
         self.g4_archive(change=True)

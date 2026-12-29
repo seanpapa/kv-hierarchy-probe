@@ -734,8 +734,10 @@ def _gate_result(gate: str, row: dict[str, Any], status: str) -> str:
         return "admission economics: " + str(result["outcome"])
     if gate == "G5" and status == "PASS" and isinstance(result, dict):
         envelope = result.get("qualified_envelope") or {}
-        if envelope.get("from") is not None and envelope.get("to") is not None:
-            return "qualified levels c%s-c%s" % (envelope["from"], envelope["to"])
+        low = envelope.get("min_concurrency")
+        high = envelope.get("max_concurrency")
+        if low is not None and high is not None:
+            return "qualified levels c%s-c%s" % (low, high)
     return ""
 
 
@@ -795,7 +797,7 @@ def assess_family_document(document: Any) -> dict[str, Any]:
         qualified = (rows["G5"].get("measured_result") or {}).get(
             "qualified_envelope"
         ) or {}
-        envelope = qualified.get("to")
+        envelope = qualified.get("max_concurrency")
     claims = (
         "allowed"
         if overall == "PASS" and family["numeric_performance_claims"] == "allowed"
