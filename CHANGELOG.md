@@ -131,8 +131,8 @@ are not published; bundled family examples are synthetic. See
 - Experimental G5 assessment, corrected before its contracts reached the default branch:
   withhold qualification for sealed producer stage errors/missing outcomes and quiet READ
   RPC activity, including retries with zero payload. Refuse a disabled actual CPU tier in
-  the first controlled profile. Existing evidence, package versions and
-  synthetic CPU-cache-off behavior are unchanged.
+  the first controlled profile. Existing evidence and synthetic CPU-cache-off behavior are
+  unchanged.
 
 ### Documentation
 
