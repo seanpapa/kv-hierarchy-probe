@@ -9,8 +9,17 @@ as root and mounts an NFS export.
 **Status.** The Gate drivers are the host programs that produced the
 maintainer's measured family result, with two changes: host values come from
 an operator file, and LMCache's installed offload server replaces the
-maintainer's private one. This combination has not yet completed a family
-run on hardware, so treat the procedure as untested. Checks without a GPU
+maintainer's private one. The maintainer has run this combination through
+the documented tiny-reference workflow on one host they control, with the
+stack pinned on that host. `ingest` and `report` on the collected run, with
+no change to it, gave G1–G5 and `overall` PASS for that tiny-reference
+family. Gate 5 qualified c1–c2 only, after an explicit upper-tier clear.
+Gate 3 was `not_economical`, so numeric performance claims stay suppressed.
+Abnormal shutdowns stay recorded separately (see
+[Limitations](#limitations)); `overall` PASS does not show a clean
+shutdown. The originals are private. This is not an independent
+reproduction and not a result for other hosts, stacks, models or sizes.
+Checks without a GPU
 cover `preflight`, `prepare`, `dry-run`, `collect`, `ingest` and `report` on
 synthetic inputs. They do not start a Gate.
 
@@ -181,11 +190,11 @@ explains what the report decides.
   criterion and needs an LMCache upstream fix.
 - **Installed offload server.** The maintainer's measured run used a private
   offload server. It avoids an abort in the installed
-  `ZMQOffloadServer.close()`. In the maintainer's first two runs of this
-  producer on hardware, the installed server aborted while closing after a
-  Gate's requests had completed: in every Gate that started serving in the
-  first run, and in some Gates in the second. The Gate decisions and seals
-  were not affected. An abort is kept in that Gate's lifecycle records,
+  `ZMQOffloadServer.close()`. In each of the maintainer's runs of this
+  producer on hardware, the installed server aborted while closing in some
+  or all of the Gates that started serving, after that Gate's requests had
+  completed. Which Gates aborted differed between runs. The Gate decisions
+  and seals were not affected. An abort is kept in that Gate's lifecycle records,
   where the serving process ends by a signal. Gates 1–3 then record their
   execution as `not_clean`. The Gate 5 wrapper can still exit 0 for a
   verified decision, so its exit code does not show a clean shutdown.

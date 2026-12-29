@@ -9,7 +9,8 @@ its commit history. Data-contract versions are listed in [docs/VERSIONING.md](do
 The NFS five-gate family code below is experimental. It includes readers, assessments,
 evidence 0.7.0 with `ingest`/`report`, producer and capture libraries, and a root
 coordinator with Gate drivers that collects one tiny-reference family run on the user's own
-host. That producer has not yet completed a family run on hardware in this form. See
+host. The maintainer has run that producer once through the tiny-reference workflow on
+their own host. See
 [readers, report and producer](docs/NFS-FIVE-GATE-EXPERIMENTAL.md) for its scope and for the
 maintainer's tiny-reference result and its limits.
 ### Added

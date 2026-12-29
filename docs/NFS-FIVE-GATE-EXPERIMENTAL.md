@@ -4,8 +4,9 @@ This page says what the unreleased NFS five-gate family code does, what it
 does not do yet, and what the maintainer's own measurement shows. The
 readers, assessments, evidence 0.7.0 with `ingest`/`report`, the producer
 and capture libraries, and the host programs that collect a family run are
-here. The host programs have not yet completed a family run on hardware in
-this form (see [producer](NFS-FAMILY-PRODUCER-EXPERIMENTAL.md)).
+here. The maintainer has run these host programs once through the
+tiny-reference workflow on their own host (see
+[producer](NFS-FAMILY-PRODUCER-EXPERIMENTAL.md)).
 
 ## What is included
 
@@ -28,10 +29,11 @@ discover -s tests`). Synthetic results are tests, not measurements.
 
 ## What is not included yet
 
-- **A hardware run of the public producer.** The Gate drivers in
+- **A run of the public producer beyond one host.** The Gate drivers in
   `scripts/nfs_family/` are the host programs of the maintainer's measured
   run with host values from an operator file and the installed offload
-  server (below). That combination has not completed a family run yet.
+  server (below). The maintainer has run that combination on their own host
+  only; no run on another host or by anyone else is recorded.
 - **Offload cleanup and API shutdown.** The public session
   (`scripts/nfs_family/session/`) runs LMCache's installed offload server
   only (`offload_cleanup: installed`) and refuses `wakeup_reference`. The
@@ -72,3 +74,12 @@ clear. No earlier PASS was carried over. The originals are private, so this
 cannot be checked from this repository, and it is not an independent
 reproduction.
 It is not a result for other models, stacks or sizes.
+
+**Public producer run.** The maintainer then collected the same
+tiny-reference family with the [producer](NFS-FAMILY-PRODUCER-EXPERIMENTAL.md)
+in this repository, on the same host, with LMCache's installed offload
+server. `ingest` and `report` on the collected run, with no change to it,
+gave the same result: G1–G5 and `overall` PASS, Gate separation `enforced`,
+G3 `not_economical` with numeric performance claims suppressed, and Gate 5
+c1–c2 for this tiny reference only. Abnormal shutdowns stay recorded
+separately. These originals are private too.
