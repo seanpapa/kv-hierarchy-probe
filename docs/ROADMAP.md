@@ -44,11 +44,17 @@ See [reference APIs and remaining work](NFS-RDMA-EXPERIMENTAL.md).
 
 **NFS five-gate family: public producer and evidence.** Unreleased experimental readers for
 all five Gates, producer and capture libraries driven by caller hooks, a family binding and a
-family report are in this repository ([readers and report](NFS-FIVE-GATE-EXPERIMENTAL.md)).
+family report, evidence 0.7.0 with `ingest`/`report` and a producer are in this repository
+([readers, report and producer](NFS-FIVE-GATE-EXPERIMENTAL.md)).
 The maintainer's tiny-reference family series passed G1–G5 for that family only, with Gate 3
-`not_economical` and claims suppressed; its originals are not published. Remaining work is a
-generalized public host producer and a normalized evidence version with `ingest`/`report`
-support, so that a user can collect and report a family run from a checkout.
+`not_economical` and claims suppressed; its originals are not published. The maintainer then
+collected and reported one tiny-reference family run with the public producer on their own
+host, following its [guide](NFS-FAMILY-PRODUCER-EXPERIMENTAL.md) alone, with the same result;
+those originals are not published either. No run on another host is recorded.
+Planned after the release that includes the producer: a `kvprobe` command to plan a family run
+and to run a demo; a release anchor that ties a run to a released version; Gate drivers rewritten
+as general code instead of the maintainer's host programs; and a `run-status.json` write that a
+repeated interruption cannot leave empty.
 - **Closes when:** a public user can collect, read and report one tiny-reference family run by
   following the documentation alone.
 
@@ -89,6 +95,7 @@ in a release yet. Details are in the [CHANGELOG](../CHANGELOG.md).
 | Small corrections | The README points a host with one GPU and no GDS to the POSIX path for Gates 1, 2 and 5; the `tier-check` T6 finding now matches [TIER-CHECK](TIER-CHECK.md#4-the-checks) (`io` is expected once Docker runs); paired NFS ingest ignores hidden regular files such as `.DS_Store` directly under `pairs/` and refuses symbolic links, including dangling ones, in place of a pair or arm directory ([paired quickstart](NFS-PAIRED-QUICKSTART.md)) | #41 | `0.3.0` |
 | NFS admission evidence | An explicit `ingest --adapter nfs-admission` (evidence 0.6.0) checks store completion, physical entry binding, WRITE/READ controls and every planned attempt before judging Gate 3 validity and admission economics; a valid slower or `NOT_ECONOMICAL` result can pass Gate 3. Four GPU-free synthetic examples show the decisions. Gates 4–5 remain unsupported, so the overall result stays `PARTIAL` ([admission guide](NFS-ADMISSION-EXPERIMENTAL.md)) | #43 | `0.3.0` |
 | NFS five-gate family readers (partial) | Experimental Python readers and offline assessments for G1–G5 under one frozen family contract, a family binding that re-reads every Gate's originals, and a family report that keeps economics apart from validity. Producer and capture libraries driven by caller hooks are included; host programs, an evidence version and `report` dispatch are not yet. Synthetic tests only. The maintainer's tiny-reference family series passed G1–G5 for that family only, with Gate 3 `not_economical` and claims suppressed ([readers and report](NFS-FIVE-GATE-EXPERIMENTAL.md)) | #46 | `unreleased` |
+| NFS five-gate family evidence and producer | Evidence 0.7.0: `ingest --adapter nfs-family` re-reads every Gate's originals into one document and `report` decides G1–G5 and `overall`; a run that is not a controlled capture never passes. A root coordinator with the Gate drivers collects one tiny-reference family run from an operator file, after a preflight that refuses an unpinned vLLM/LMCache/torch stack. The maintainer completed the documented tiny-reference workflow once on one host they control; the producer Status gives the bounded result and remaining limits ([producer](NFS-FAMILY-PRODUCER-EXPERIMENTAL.md), [family evidence](NFS-FAMILY-EVIDENCE-EXPERIMENTAL.md)) | #47 | `unreleased` |
 
 The Gate 4 write counter is host-wide; an observed write does not place the entry on the target
 device. A Gate 3 `fallback` remains unsplit, as a documented limit

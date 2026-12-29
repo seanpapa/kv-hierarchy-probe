@@ -21,6 +21,7 @@ from .nfs_capacity_artifacts import (
     object_value,
     read_object,
 )
+from .nfs_capacity_capture_profile import tool_profile_recognized
 from .nfs_capacity_replay import (
     campaign_groups,
     check_runtime,
@@ -427,7 +428,7 @@ def verify_store_binding(campaign: Path, packet: object) -> dict[str, object]:
             raise StoreBindingError("packet entry differs from planned selection")
         family = object_value(bundle["family"], "family")
         sources = object_value(family["producer_sources"], "producer sources")
-        if any(sources.get(name) != digest for name, digest in PROFILE.items()):
+        if not tool_profile_recognized(sources, PROFILE):
             raise _Unavailable("unsupported_capture_source_profile")
         group = root / "groups" / str(record["group_id"])
         plan = object_value(bundle["plan"], "plan")

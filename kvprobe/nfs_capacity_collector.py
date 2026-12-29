@@ -13,6 +13,9 @@ import re
 from dataclasses import asdict, dataclass
 from hashlib import sha256
 
+# Local
+from .nfs_capacity_capture_profile import snapshot_profile_digests
+
 
 @dataclass(frozen=True)
 class Namespace:
@@ -70,16 +73,11 @@ def source_identity(bundle: dict[str, object]) -> dict[str, str | None]:
         bundle: The campaign's ``bundle.json``.
 
     Returns:
-        Module filename to the snapshot digest of ``scope-collector/<name>``
-        (None when absent). This is not execution authentication.
+        Collector role name to the snapshot entry of the file that fills the
+        role in the snapshot's capture profile (None when absent). This is not
+        execution authentication.
     """
-    family = bundle.get("family")
-    sources = family.get("producer_sources") if isinstance(family, dict) else None
-    sources = sources if isinstance(sources, dict) else {}
-    return {
-        name: sources.get("scope-collector/" + name)
-        for name in ("metadata_collector.py", "proc_source.py")
-    }
+    return snapshot_profile_digests(bundle, "collector")
 
 
 def encoded(value: object) -> bytes:

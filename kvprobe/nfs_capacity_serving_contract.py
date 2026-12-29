@@ -21,6 +21,7 @@ from .nfs_capacity_artifacts import (
     parse_reference,
     read_object,
 )
+from .nfs_capacity_capture_profile import snapshot_profile_digests
 from .nfs_capacity_policy import CapacityError
 from .nfs_capacity_replay import validate_bundle
 from .nfs_sweep_plan import sweep_plan_sha256
@@ -118,13 +119,11 @@ def capture_sources(bundle: dict[str, object]) -> dict[str, str | None]:
         bundle: The campaign's ``bundle.json``.
 
     Returns:
-        Capture module filename to the snapshot digest (None when absent).
-        Hashes identify code, not authenticated execution.
+        Capture role name to the snapshot digest of the file that fills the
+        role in the snapshot's capture profile (None when absent). Hashes
+        identify code, not authenticated execution.
     """
-    return {
-        name: snapshot_digest(bundle, "g4_capture/" + name)
-        for name in ("scope_capture.py", "io_capture.py", "baseline_capture.py")
-    }
+    return snapshot_profile_digests(bundle, "capture")
 
 
 def snapshot_digest(bundle: dict[str, object], name: str) -> str | None:

@@ -17,8 +17,47 @@ capture, cleanup and mount handling are not part of it.
 
 The record versions it reads (serving policy and input, scope/IO/recompute
 captures, read association, store binding) are those written by the G4
-capture path. They are not public contracts yet; they become ones with a
-public producer.
+capture path. The capture modules below write them; they become complete
+public contracts with the public producer.
+
+## Capture modules
+
+The producer side of G4 capture is in this package as library code. Each
+module is a whole copy of the maintainer's reviewed capture code with its
+imports pointed at the SDK, so a campaign it records is read by the same
+reader rules. None of them starts a process, mounts or runs a workload by
+itself; a caller's host program drives them.
+
+| Module | Role name in records | What it captures |
+|---|---|---|
+| `nfs_capacity_capture_scope` | `scope_capture.py` | Root-side scope receipts before and after one operation |
+| `nfs_capacity_capture_io` | `io_capture.py` | Strict READ completion ledger around the backend read |
+| `nfs_capacity_capture_baseline` | `baseline_capture.py` | Cache-disabled recompute baselines in a separate engine |
+| `nfs_scope_collector` | `metadata_collector.py` | Bounded process/namespace metadata and its replay |
+| `nfs_proc_source` | `proc_source.py` | Read-only Linux `/proc` acquisition |
+
+**Capture profiles.** Records name the producer file by role and record its
+SHA-256; the reader looks the role up in the campaign's source snapshot
+under the campaign's profile (`kvprobe.nfs_capacity_capture_profile`):
+
+| Profile | Snapshot paths | Chosen when |
+|---|---|---|
+| `maintainer` | `g4_capture/<role>`, `scope-collector/<role>` | the snapshot holds any of these paths (or no profile path) |
+| `public_v1` | `kvprobe/nfs_capacity_capture_*.py`, `kvprobe/nfs_scope_collector.py`, `kvprobe/nfs_proc_source.py` | the snapshot holds only public paths |
+
+Campaigns recorded with the maintainer's capture package read exactly as
+before. A producer using these modules records
+`nfs_capacity_capture_profile.local_sources(...)` and must retain the same
+files under the `public_v1` paths in its snapshot. The source identity
+limit below applies to both profiles.
+
+**Session and sweep tool profile.** The store binding and read association
+also recognize the producer's session and sweep tools by exact digest. Besides
+the maintainer's tools they recognize the public copies in
+`scripts/nfs_family/session/` (`PUBLIC_V1_TOOLS` in
+`kvprobe.nfs_capacity_capture_profile`, kept equal to those files by a test).
+A snapshot must match one profile completely; a mix of the two is not
+recognized and the campaign stays UNPROVEN.
 
 ## Source identity
 

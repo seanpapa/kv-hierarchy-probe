@@ -30,6 +30,8 @@ ROLES = (
     "envelope_batch",
 )
 PREPARATIONS = ("explicit_upper_tier_clear", "capacity_displacement_no_clear")
+#: Every ``status`` ``compare_reference_facts`` can return.
+COMPARISON_STATUSES = ("consistent", "differs", "incomplete")
 # Values that the new CPU-cache-on condition requires of the serving runtime.
 REQUIRED_SERVING = {
     "local_cpu": True,

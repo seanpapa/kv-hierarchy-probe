@@ -61,8 +61,21 @@ class SnapshotIdentityTests(unittest.TestCase):
         )
 
     def test_identity_never_reads_the_ports_own_files(self) -> None:
-        """No port module hashes its own source; that is the reviewed rule."""
-        for path in sorted(ROOT.glob("nfs_capacity_*.py")):
+        """No reader module hashes its own source; identity is the snapshot's.
+
+        The capture modules and the profile are producer side: they record
+        the digest of the file that ran, which the reader then compares with
+        the campaign's snapshot.
+        """
+        producer = {
+            "nfs_capacity_capture_baseline.py",
+            "nfs_capacity_capture_io.py",
+            "nfs_capacity_capture_scope.py",
+            "nfs_capacity_capture_profile.py",
+        }
+        readers = [p for p in ROOT.glob("nfs_capacity_*.py") if p.name not in producer]
+        self.assertEqual(len(readers), 11)
+        for path in sorted(readers):
             with self.subTest(module=path.name):
                 text = path.read_text(encoding="utf-8")
                 self.assertNotIn("__file__", text)
