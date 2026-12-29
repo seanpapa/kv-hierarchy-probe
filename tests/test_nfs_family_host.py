@@ -33,15 +33,22 @@ _IMPLICIT = set(dir(builtins)) | {"__file__", "__conditional_annotations__"}
 
 
 def unbound_names(path: Path) -> set[str]:
-    """Global names that ``path`` reads but never binds.
+    """Names that ``path`` may read as globals without binding them.
+
+    A syntactic heuristic over the symbol table, not name resolution at run
+    time. It catches the common case of a missing import. Known false
+    positives: names that come from ``from x import *``. Known false
+    negatives: a name bound only on some paths (a conditional import, an
+    assignment in an unused function) and names served by a module
+    ``__getattr__``.
 
     Args:
         path: A Python source file.
 
     Returns:
         Names read at module level, or as globals in any nested scope, that
-        the module neither assigns nor imports and that are not builtins.
-        Such a name raises ``NameError`` when the line runs.
+        the module neither assigns nor imports anywhere and that are not
+        builtins.
     """
     top = symtable.symtable(path.read_text(), str(path), "exec")
     bound = {s.get_name() for s in top.get_symbols() if s.is_assigned() or s.is_imported()}

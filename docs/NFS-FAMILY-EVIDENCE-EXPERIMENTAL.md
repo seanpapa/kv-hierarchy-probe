@@ -60,7 +60,7 @@ unknown and `overall` cannot pass.
 | Every Gate PASS, separation `enforced`, one clock domain, every Gate `controlled_capture` | `overall` PASS |
 | A Gate FAIL with no other block | that Gate FAIL, `overall` FAIL |
 | Anything missing, refused, conflicting, from another family, or not a controlled capture | UNPROVEN |
-| Run not a controlled capture (`provenance` other than `controlled_capture`) | never PASS; reason `non_controlled_provenance`; banner "NOT A MEASUREMENT" |
+| Run not a controlled capture (`provenance` other than `controlled_capture`) | `overall` never PASS; reason `non_controlled_provenance`; banner "NOT A MEASUREMENT". Each Gate row still shows that Gate's own re-verification: in a `mixed` run, a Gate re-verified as a controlled capture can show PASS |
 
 Numeric performance claims are allowed only for an overall PASS with an
 `economical` G3 outcome; otherwise they stay suppressed and the report shows

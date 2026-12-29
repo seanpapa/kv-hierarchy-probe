@@ -201,6 +201,25 @@ class FactsTests(FamilyRun, unittest.TestCase):
             capacity_facts(self.tmp / "G4", self.tmp / "G4-serving/policy.json"), []
         )
 
+    def test_campaign_with_an_incomplete_group_gives_no_facts(self) -> None:
+        groups = self.tmp / "G4" / "groups"
+        for name in ("actual-runtime.json", "runtime-packages.json"):
+            with self.subTest(missing=name):
+                kept = (groups / "g2" / name).read_bytes()
+                (groups / "g2" / name).unlink()
+                self.assertEqual(
+                    capacity_facts(
+                        self.tmp / "G4", self.tmp / "G4-serving/policy.json"
+                    ),
+                    [],
+                )
+                (groups / "g2" / name).write_bytes(kept)
+        shutil.rmtree(groups)
+        groups.mkdir()
+        self.assertEqual(
+            capacity_facts(self.tmp / "G4", self.tmp / "G4-serving/policy.json"), []
+        )
+
 
 class IngestTests(FamilyRun, unittest.TestCase):
     """Ingest re-reads originals, stores no verdict and keeps paths inside."""
@@ -283,6 +302,36 @@ class IngestTests(FamilyRun, unittest.TestCase):
         assessment = assess_evidence(self.enforced(document))
         self.assertEqual(assessment["gates"][3]["status"], "UNPROVEN")
         self.assertEqual(assessment["overall"], "UNPROVEN")
+
+    def test_g4_that_stopped_inside_a_group_is_not_compared(self) -> None:
+        (self.tmp / "G4" / "groups" / "g3" / "runtime-packages.json").unlink()
+        document = self.document()
+        row = next(r for r in document["binding"]["gates"] if r["gate"] == "G4")
+        self.assertEqual(row["family_comparison"], [])
+        assessment = assess_evidence(self.enforced(document))
+        statuses = [g["status"] for g in assessment["gates"]]
+        self.assertEqual(statuses, ["PASS", "PASS", "PASS", "UNPROVEN", "PASS"])
+        self.assertIn("family_consistency_not_compared", assessment["gates"][3]["reason"])
+        self.assertEqual(assessment["overall"], "UNPROVEN")
+        self.assertEqual(assessment["performance_claims"], "suppressed")
+
+    def test_mixed_family_banner_does_not_contradict_passing_gates(self) -> None:
+        fakes = self.fakes()
+        del fakes["G4"]
+        document = build_family_document(
+            self.tmp, "synthetic-family", reverifiers=fakes
+        )
+        self.assertEqual(document["provenance"], "mixed")
+        assessment = assess_evidence(self.enforced(document))
+        self.assertEqual(
+            [g["status"] for g in assessment["gates"]],
+            ["PASS", "PASS", "PASS", "UNPROVEN", "PASS"],
+        )
+        text = render_text(assessment)
+        self.assertTrue(text.startswith("NOT A MEASUREMENT"))
+        self.assertIn("the family cannot pass", text)
+        self.assertNotIn("no Gate can pass", text)
+        self.assertEqual(assessment["validated_envelope"], {"max_concurrency": None})
 
     def test_refusal_text_names_no_absolute_path(self) -> None:
         fakes = self.fakes()

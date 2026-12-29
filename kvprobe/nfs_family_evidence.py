@@ -71,7 +71,9 @@ PROVENANCES = ("controlled_capture", "synthetic", "retained_replay", "mixed")
 #: Banner of every report whose run is not a controlled capture.
 SYNTHETIC_BANNER = (
     "NOT A MEASUREMENT: this family run is not a controlled capture "
-    "(provenance {provenance}); no Gate can pass."
+    "(provenance {provenance}); the family cannot pass and no number may be "
+    "read. A Gate passes only if its own originals were re-verified as a "
+    "controlled capture."
 )
 #: Byte policies whose definition is an exact payload match.
 EXACT_BYTE_POLICIES = ("exact_full_chunk_payload_v1",)
@@ -238,11 +240,14 @@ def capacity_facts(campaign: Path, serving_policy: Path) -> list[dict[str, Any]]
         One ``reference_facts`` record per capacity group, labelled
         ``g4-<bundle digest prefix>/<group>``. Shortfall and excess are 0
         only for an exact byte policy, else None. A campaign without
-        ``groups/`` (a G4 that stopped before its first group) gives no
-        records; the G4 reader then decides that Gate.
+        ``groups/`` (a G4 that stopped before its first group), or with a
+        group that lacks ``actual-runtime.json`` or ``runtime-packages.json``
+        (a G4 that stopped inside a group), gives no records: the family
+        comparison is then not made, so G4 cannot pass, and the G4 reader
+        still decides that Gate's own row.
 
     Raises:
-        OSError: A required record is missing.
+        OSError: ``bundle.json`` or the serving policy is missing.
         NfsFamilyEvidenceError: A record is not JSON.
     """
     policy = _read_json(serving_policy)
@@ -255,12 +260,16 @@ def capacity_facts(campaign: Path, serving_policy: Path) -> list[dict[str, Any]]
     if not groups.is_dir():
         return rows
     for group in sorted(p for p in groups.iterdir() if p.is_dir()):
+        runtime = group / "actual-runtime.json"
+        packages = group / "runtime-packages.json"
+        if not (runtime.is_file() and packages.is_file()):
+            return []
         rows.append(
             reference_facts(
                 label + "/" + group.name,
                 bundle,
-                _read_json(group / "actual-runtime.json"),
-                _read_json(group / "runtime-packages.json"),
+                _read_json(runtime),
+                _read_json(packages),
                 _settings(sorted(group.glob("op-*/manifest.json"))),
                 quiet_min_ns=policy.get("quiet_min_ns"),
                 allowed_shortfall_bytes=0 if exact else None,

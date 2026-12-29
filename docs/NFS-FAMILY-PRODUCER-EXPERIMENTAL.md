@@ -151,8 +151,9 @@ sudo <python> scripts/nfs_family/coordinator.py run --work <work directory>
 
   Do the same after an interrupted `run`. A Gate that stopped early may
   have no sealed originals, incomplete originals or no complete session
-  record. The report then shows it as missing, as not re-verified, or its
-  separation as not established, and the family does not pass.
+  record. The report then shows it as missing, as not re-verified or not
+  compared with the family, or its separation as not established, and the
+  family does not pass.
 
 **7. Ingest and report.**
 
@@ -183,8 +184,11 @@ explains what the report decides.
   `ZMQOffloadServer.close()`. In the maintainer's first run of this
   producer on hardware, the installed server aborted while closing in every
   Gate that started serving, after that Gate's requests had completed. The
-  Gate decisions and seals were not affected. The abort is recorded, not
-  hidden: the Gate's execution status is `not_clean`. Details:
+  Gate decisions and seals were not affected. The abort is kept in each
+  Gate's lifecycle records, where the serving process ends by a signal.
+  Gates 1–3 then record their execution as `not_clean`. The Gate 5 wrapper
+  can still exit 0 for a verified decision, so its exit code does not show
+  a clean shutdown. Details:
   [five-gate page](NFS-FIVE-GATE-EXPERIMENTAL.md#what-is-not-included-yet).
 - **Fragile hook points.** The drivers replace LMCache backend methods to
   record direct reads. An LMCache change can break them. `preflight` refuses
