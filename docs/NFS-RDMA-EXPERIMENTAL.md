@@ -19,7 +19,9 @@ NOT_ECONOMICAL. Gates 4–5 were not measured, so both results are PARTIAL and t
 makes no performance claim. The raw data is not published, so these runs cannot be checked
 from this repository. The bundled paired and admission examples are synthetic, not data
 from these runs. Neither campaign is an independent reproduction or a general NFS
-performance result.
+performance result. A later tiny-reference five-gate family series and one run of the public
+family producer measured all five Gates; see
+[five-gate family](NFS-FIVE-GATE-EXPERIMENTAL.md#what-the-maintainers-measurement-shows).
 
 See [paired timing](#paired-nfs-checkpoint-explicit-first-output-evidence).
 

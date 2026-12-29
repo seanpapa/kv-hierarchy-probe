@@ -128,7 +128,7 @@ Product releases, evidence schemas, and measurement profiles have separate versi
 | Dimension | Example | Meaning |
 |---|---|---|
 | Product release | `kv-hierarchy-probe 1.x`, `2.x` | Shipped features and claim boundary |
-| Evidence schema | default local `0.3.2`; explicit NFS `0.4.0`, `0.5.0`, `0.6.0` | Machine-readable document contract, separate from package versions |
+| Evidence schema | default local `0.3.2`; explicit NFS `0.4.0`, `0.5.0`, `0.6.0`, `0.7.0` | Machine-readable document contract, separate from package versions |
 | Measurement profile | proposed `component_tier`, `disaggregated_path` | Unit of claim and mandatory evidence |
 | Execution topology | proposed `colocated`, `disaggregated` | Whether prefill and decode share a worker group |
 | Cache scope | proposed `single_domain`, `multi_domain` | Number and placement of cache domains in scope |

@@ -6,7 +6,7 @@ qualify retained originals, add a CLI adapter, or assess NFS Gates 4–5.
 A separate [raw operation API](NFS-SWEEP-CAPTURE-EXPERIMENTAL.md) can execute
 selected engine requests and retain snapshots; trusted-producer integration and
 assessment remain follow-up work.
-The existing NFS evidence/report paths and package version are unchanged.
+This planning API leaves the existing NFS evidence/report contracts unchanged.
 See the [contract registry](VERSIONING.md) for the independent plan version.
 
 ## Declare, freeze, bind
