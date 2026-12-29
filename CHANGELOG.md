@@ -105,8 +105,10 @@ maintainer's tiny-reference result and its limits.
   recorded, unless preparing or writing the status is itself interrupted. A failed or
   interrupted collection can be repeated without re-running a Gate. Evidence 0.7.0 `report`
   also refuses Gate rows that contradict their own availability, plan digest, family
-  comparison status, separation record or blocks. Not yet run on hardware in this form. See
-  [producer](docs/NFS-FAMILY-PRODUCER-EXPERIMENTAL.md).
+  comparison status, separation record or blocks. The maintainer completed the documented
+  tiny-reference workflow once on one host they control; the
+  [producer](docs/NFS-FAMILY-PRODUCER-EXPERIMENTAL.md) Status gives the bounded result and
+  remaining limits.
 - Family binding: a G5 run with a seal digest is re-read as a sealed live campaign.
 - Gate session record 0.2.0: `serving_processes` holds several serving processes (G4 runs
   one per capacity group); the separation check reads 0.1.0 and 0.2.0 records, with 0.1.0
