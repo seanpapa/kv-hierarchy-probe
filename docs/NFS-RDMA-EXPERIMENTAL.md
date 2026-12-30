@@ -2,6 +2,10 @@
 
 # NFS/RDMA reference checkpoints
 
+> To run a new check of your own NFS/RDMA export, start with the
+> [NFS/RDMA quickstart](NFS-FAMILY-QUICKSTART.md). This page covers the earlier evidence
+> 0.4.0–0.6.0 paths for retained originals.
+
 Raw capture/replay, explicit reference-originals ingest and NFS-service Gate 1 assessment are
 included in package 0.3.0. A controlled, serialized reference request has passed Gate 1
 using qualified retained NFS/RDMA originals. The path is limited to a trusted tiny BF16 TP=1

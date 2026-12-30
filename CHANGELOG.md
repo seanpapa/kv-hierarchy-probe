@@ -6,6 +6,13 @@ its commit history. Data-contract versions are listed in [docs/VERSIONING.md](do
 
 ## Unreleased
 
+### Added
+
+- An NFS/RDMA quickstart (`docs/NFS-FAMILY-QUICKSTART.md`) says what a five-gate family run on
+  your own export answers, the order of the steps, and how to read the result. The README and the
+  documentation index link to it, and the earlier NFS/RDMA reference page points new runs to it.
+  No code or contract changes.
+
 ### Fixed
 
 - The README NFS row no longer labels the whole row serialized single-chunk: that applies to the
