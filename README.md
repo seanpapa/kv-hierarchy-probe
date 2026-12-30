@@ -46,6 +46,9 @@ visitor order is:
 
 **first-visit → Gate 1 → Gates 2–5 → report**
 
+To check an NFS/RDMA export as the KV tier instead, start with the
+[NFS/RDMA quickstart](docs/NFS-FAMILY-QUICKSTART.md).
+
 Installing is optional: `python3 -m kvprobe ...` works from the repository root. To get the
 `kvprobe` command, install into a virtual environment (many Linux distributions block `pip`
 installs into the system Python):
@@ -132,6 +135,10 @@ without changing anything, and stops the runbook when it returns `NOT READY`
 ([TIER-CHECK](docs/TIER-CHECK.md)). `READY` is not serving evidence; [Gate 1](docs/GATE1.md) explains
 what the run itself can claim.
 
+For an NFS/RDMA export, the [NFS/RDMA quickstart](docs/NFS-FAMILY-QUICKSTART.md) runs a fixed
+tiny reference through all five gates on your host. It is experimental and needs root, one GPU and
+pinned vLLM/LMCache versions.
+
 Other serving stacks should produce the documented [external-run shape](docs/EXTERNAL-RUNS.md) and
 normalize it with `kvprobe ingest`.
 
@@ -211,6 +218,7 @@ one. See [Profiles and version direction](docs/PROFILES.md).
 | Diagnose plausible but false results | [FAILURE-CATALOG](docs/FAILURE-CATALOG.md) |
 | Port the procedure to another machine | [PORTABILITY](docs/PORTABILITY.md) |
 | Run the vLLM + LMCache implementation | [scripts/README](scripts/README.md) |
+| Check an NFS/RDMA export as the KV tier | [NFS/RDMA quickstart](docs/NFS-FAMILY-QUICKSTART.md) |
 | Understand LMCache, NIXL, and KVBM internals | [reference notes](docs/reference/README.md) |
 | Report a problem or contribute | [CONTRIBUTING](CONTRIBUTING.md), [SECURITY](SECURITY.md) |
 | See what changed | [CHANGELOG](CHANGELOG.md) |
